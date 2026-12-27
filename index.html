@@ -1,0 +1,1487 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LAB 38 — مختبر هندسة الميكاترونيكس والأنظمة المدمجة | Mechatronics &amp; Embedded Systems Engineering Lab</title>
+<meta name="description" content="مختبر جامعي تفاعلي: ADC/DAC وأخذ عيّنات وalias، حساسات ثرمستور/Pt100/جسر/خلية حمل، PWM ومحرك DC، إنكودر وحركة، UART/I2C/SPI/CAN، كالمان ومرشح مكمّل، طاقة مدمجة وبطارية، وCSV سجل حساس صارم. نماذج تعليمية موسومة وحدود موثقة. المطور مرتضى / Developer Mortada.">
+<style>
+:root{--bg:#050b18;--bg2:#0a1428;--card:rgba(16,30,58,.72);--line:rgba(56,225,255,.28);--txt:#eaf6ff;--mut:#9fc3dd;--em:#34ffb2;--cy:#38e1ff;--vi:#8a7dff;--pk:#ff5ea8;--warn:#ffd166;--bad:#ff7b7b}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:200px}
+body{margin:0;font-family:"Segoe UI",Tahoma,Arial,sans-serif;background:radial-gradient(120% 90% at 50% 0%,#10294f 0%,var(--bg2) 45%,var(--bg) 100%);color:var(--txt);line-height:1.65}
+.wrap{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding:14px 14px 60px}
+a{color:var(--cy)}h1{font-size:clamp(1.6rem,5vw,2.9rem);margin:.2em 0;line-height:1.25}
+h2{font-size:clamp(1.2rem,3.4vw,1.7rem);margin:.2em 0 .4em}h3{margin:.6em 0 .3em}
+nav{position:sticky;top:0;z-index:50;display:flex;gap:6px;flex-wrap:wrap;align-items:center;padding:10px 12px;background:rgba(6,14,30,.85);backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:16px;max-width:100%}
+nav a{text-decoration:none;font-weight:700;font-size:.9rem;padding:4px 8px;border-radius:10px;white-space:nowrap}
+nav a:hover{background:rgba(56,225,255,.14)}
+.brand{font-weight:900;letter-spacing:.05em;color:var(--em);font-size:.9rem}
+.spacer{flex:1}
+button,.btn{background:linear-gradient(90deg,#0e5f4a,#0b4a6e,#3b2f7a);color:#fff;border:1px solid var(--line);border-radius:12px;padding:9px 16px;font-weight:800;cursor:pointer;font-size:.95rem;font-family:inherit}
+button:hover{filter:brightness(1.25)}button:disabled{opacity:.55;cursor:wait}
+.hero{text-align:center;padding:24px 10px 8px}
+.hero .sub{color:var(--mut);max-width:880px;margin:8px auto}
+.badge{display:inline-block;padding:3px 12px;border:1px solid var(--line);border-radius:999px;color:var(--em);font-weight:800;font-size:.85rem;background:rgba(52,255,178,.08)}
+.warnbox{border:1px solid rgba(255,209,102,.55);background:rgba(255,209,102,.08);border-radius:14px;padding:10px 14px;margin:14px auto;max-width:980px;color:#ffe9b8;font-size:.94rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;margin:18px 0;backdrop-filter:blur(12px);box-shadow:0 14px 40px rgba(0,0,0,.4)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:12px;margin-top:12px}
+.kpi{background:rgba(10,24,48,.85);border:1px solid var(--line);border-radius:16px;padding:12px;text-align:center;min-width:0}
+.kpi .lab{color:var(--mut);font-size:.82rem;font-weight:700}
+.kpi .val{font-size:1.4rem;font-weight:900;color:var(--em);direction:ltr;unicode-bidi:embed;overflow-wrap:anywhere}
+.kpi .unit{color:var(--mut);font-size:.78rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:12px;margin:12px 0}
+label{display:block;font-size:.88rem;font-weight:700;color:var(--mut)}
+input,textarea,select{width:100%;margin-top:4px;padding:9px 10px;border-radius:10px;border:1px solid var(--line);background:rgba(4,12,26,.9);color:var(--txt);font-size:1rem;font-family:inherit}
+input:focus,textarea:focus,select:focus{outline:2px solid var(--cy)}
+textarea{min-height:150px;font-family:Consolas,monospace;direction:ltr;text-align:left;font-size:1rem}
+.out{background:rgba(4,12,26,.75);border:1px solid rgba(52,255,178,.35);border-radius:14px;padding:12px 14px;margin-top:12px;white-space:pre-wrap;font-family:Consolas,monospace;font-size:.92rem;overflow-x:auto}
+.out .num{direction:ltr;unicode-bidi:embed}
+.err{color:var(--bad);font-weight:800}
+.note{color:var(--mut);font-size:.92rem}
+.eq{direction:ltr;text-align:left;background:rgba(138,125,255,.10);border:1px solid rgba(138,125,255,.4);border-radius:12px;padding:10px 14px;font-family:Consolas,monospace;overflow-x:auto;white-space:pre-wrap;font-size:.9rem}
+canvas.chart{width:100%;height:260px;display:block;background:rgba(4,12,26,.7);border:1px solid var(--line);border-radius:14px;margin-top:12px}
+.charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:12px}
+.tblwrap{overflow-x:auto;max-width:100%}
+table{width:100%;border-collapse:collapse;margin-top:10px;font-size:.9rem;min-width:420px}
+th,td{border:1px solid rgba(56,225,255,.22);padding:6px 8px;text-align:center;direction:ltr}
+th{background:rgba(56,225,255,.12)}
+.log{max-height:170px;overflow:auto;font-size:.88rem;color:var(--mut);font-family:Consolas,monospace;white-space:pre-wrap}
+.skip{position:absolute;inset-inline-start:10px;top:-60px;z-index:99;background:#0b4a6e;color:#fff;padding:10px 16px;border-radius:0 0 12px 12px;font-weight:800;transition:top .2s}
+.skip:focus{top:0}
+.vh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+input[aria-invalid="true"],select[aria-invalid="true"],textarea[aria-invalid="true"]{outline:2px solid var(--bad);border-color:var(--bad)}
+footer{text-align:center;color:var(--mut);padding:26px 10px;border-top:1px solid var(--line);margin-top:30px;overflow-wrap:anywhere}
+footer a{font-weight:800}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;align-items:center}
+#sabBtn{position:fixed;bottom:18px;inset-inline-end:18px;z-index:90;width:64px;height:64px;border-radius:50%;border:2px solid rgba(255,255,255,.5);background:radial-gradient(circle at 32% 28%,#ff8a8a,#e01e2b 55%,#8f0d18);cursor:pointer;box-shadow:0 10px 30px rgba(224,30,43,.5);padding:0}
+#sabBtn .eye{position:absolute;top:22px;width:15px;height:19px;background:#fff;border-radius:50%}
+#sabBtn .eye.l{left:15px}#sabBtn .eye.r{right:15px}
+#sabBtn .pupil{position:absolute;top:6px;left:4px;width:7px;height:9px;background:#141414;border-radius:50%}
+#sabPanel{position:fixed;bottom:94px;inset-inline-end:18px;z-index:91;width:min(380px,calc(100vw - 36px));max-height:70vh;display:none;flex-direction:column;background:rgba(8,18,38,.97);border:1px solid var(--line);border-radius:20px;box-shadow:0 24px 60px rgba(0,0,0,.6);overflow:hidden}
+#sabPanel.open{display:flex}
+#sabHead{padding:12px 16px;font-weight:900;background:linear-gradient(90deg,rgba(224,30,43,.35),rgba(56,225,255,.18));display:flex;justify-content:space-between;align-items:center}
+#sabMsgs{padding:12px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;min-height:140px}
+.msg{padding:8px 12px;border-radius:14px;max-width:92%;white-space:pre-wrap;overflow-wrap:anywhere;font-size:.94rem}
+.msg.me{align-self:flex-end;background:rgba(56,225,255,.18)}
+.msg.bot{align-self:flex-start;background:rgba(52,255,178,.12)}
+#sabSug{display:flex;flex-wrap:wrap;gap:6px;padding:0 12px 8px}
+#sabSug button{font-size:.82rem;padding:9px 12px;border-radius:999px}
+#sabForm{display:flex;gap:8px;padding:10px;border-top:1px solid var(--line)}
+#sabInput{flex:1;margin:0;min-width:0}
+::placeholder{color:#b9d6ea;opacity:1}
+a:focus-visible,button:focus-visible{outline:2px solid var(--cy);outline-offset:2px}
+@media(max-width:480px){html{scroll-padding-top:260px}.wrap{padding:10px 10px 60px}.card{padding:14px}nav{gap:4px;padding:8px}nav a{font-size:.8rem;padding:6px 5px}.brand{font-size:.78rem}button{padding:8px 10px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+
+/* ===== MORTADA ANIMATION SYSTEM v2 (MZ-ANIM-V2-ALL) — حركة محسوسة فوراً على الهاتف بدون لمس ===== */
+@property --mz-ang{syntax:"<angle>";initial-value:0deg;inherits:false}
+@keyframes mz-spin{to{--mz-ang:360deg}}
+@keyframes mz-flow{to{background-position:200% 50%}}
+@keyframes mz-glowpulse{0%,100%{box-shadow:0 0 0 1px rgba(56,225,255,.25),0 8px 32px rgba(0,0,0,.35),0 0 22px rgba(52,255,178,.10)}50%{box-shadow:0 0 0 1px rgba(138,125,255,.45),0 8px 32px rgba(0,0,0,.35),0 0 34px rgba(56,225,255,.28)}}
+@keyframes mz-float{0%,100%{transform:translateY(0) rotate(0deg)}50%{transform:translateY(-6px) rotate(4deg)}}
+@keyframes mz-pulse-ic{0%,100%{transform:scale(1);filter:drop-shadow(0 0 2px rgba(56,225,255,.4))}50%{transform:scale(1.14);filter:drop-shadow(0 0 9px rgba(52,255,178,.85))}}
+@keyframes mz-shine{0%{transform:translateX(-160%) skewX(-18deg)}55%,100%{transform:translateX(260%) skewX(-18deg)}}
+@keyframes mz-kenburns{0%{transform:scale(1) translate(0,0)}100%{transform:scale(1.12) translate(-1.5%,1.5%)}}
+@keyframes mz-barflow{to{background-position:200% 0}}
+.mz-scene{position:relative;height:300px;max-width:1180px;margin:16px auto 8px;border-radius:26px;overflow:hidden;
+ background:radial-gradient(120% 160% at 50% 0%,rgba(20,60,110,.55),rgba(4,10,26,.92) 65%);
+ border:1px solid rgba(56,225,255,.35);box-shadow:0 18px 50px rgba(0,0,0,.5),0 0 44px rgba(56,225,255,.18),inset 0 0 60px rgba(138,125,255,.12)}
+.mz-scene::before{content:"";position:absolute;inset:-2px;border-radius:28px;padding:2px;pointer-events:none;
+ background:conic-gradient(from var(--mz-ang),#34ffb2,#38e1ff,#8a7dff,#ff5ea8,#34ffb2);
+ -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;
+ animation:mz-spin 6s linear infinite}
+.mz-scene canvas{position:absolute;inset:0;width:100%;height:100%}
+.mz-scene .mz-cap{position:absolute;bottom:12px;inset-inline:0;text-align:center;font-weight:900;letter-spacing:.16em;
+ font-size:.8rem;color:#c9f6ff;text-shadow:0 0 14px rgba(56,225,255,.9);pointer-events:none}
+@media(max-width:640px){.mz-scene{height:270px;margin-inline:10px}}
+h1{background:linear-gradient(90deg,#34ffb2,#38e1ff,#8a7dff,#ff5ea8,#34ffb2);background-size:200% 100%;
+ -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;
+ animation:mz-flow 7s linear infinite;filter:drop-shadow(0 0 16px rgba(56,225,255,.35))}
+.card,.kpi,.tile,.panel,.stat,.glass{position:relative;overflow:hidden;animation:mz-glowpulse 4.5s ease-in-out infinite}
+.card:nth-child(3n),.kpi:nth-child(3n){animation-delay:1.2s}.card:nth-child(3n+1),.kpi:nth-child(3n+1){animation-delay:2.4s}
+.card::before,.kpi::before,.panel::before{content:"";position:absolute;top:0;inset-inline:0;height:3px;pointer-events:none;
+ background:linear-gradient(90deg,#34ffb2,#38e1ff,#8a7dff,#ff5ea8,#34ffb2);background-size:200% 100%;animation:mz-barflow 5s linear infinite}
+.ic,svg.ic,.icon{animation:mz-float 3.6s ease-in-out infinite;transform-origin:center}
+.card .ic,.kpi .ic{animation:mz-pulse-ic 3s ease-in-out infinite}
+h2{position:relative}
+h2::after{content:"";display:block;height:3px;width:min(220px,60%);margin-top:8px;border-radius:3px;
+ background:linear-gradient(90deg,#34ffb2,#38e1ff,#8a7dff,#ff5ea8,#34ffb2);background-size:200% 100%;animation:mz-barflow 4s linear infinite}
+button,.btn,.act{position:relative;overflow:hidden}
+button::after,.btn::after,.act::after{content:"";position:absolute;top:0;bottom:0;width:45%;left:0;pointer-events:none;
+ background:linear-gradient(100deg,transparent,rgba(255,255,255,.35),transparent);animation:mz-shine 3.8s ease-in-out infinite}
+img{animation:mz-kenburns 14s ease-in-out infinite alternate}
+.mz-particles{position:fixed;inset:0;z-index:3;pointer-events:none;opacity:.55;filter:saturate(1.7) brightness(1.6)}
+@media(prefers-reduced-motion:reduce){.mz-scene::before,h1,.card,.kpi,.tile,.panel,.stat,.glass,.ic,svg.ic,.icon,
+ h2::after,button::after,.btn::after,.act::after,img,.card::before,.kpi::before,.panel::before{animation:none!important}
+ .mz-particles{display:none}}
+
+</style>
+<style>
+.ic{width:26px;height:26px;vertical-align:-6px;transition:transform .25s}
+svg.ic:hover{transform:scale(1.3) rotate(10deg)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<a class="skip" href="#main" data-ar="تخطَّ إلى المحتوى" data-en="Skip to content">تخطَّ إلى المحتوى</a>
+<nav aria-label="LAB 38">
+<span class="brand">MURTAZA ENGINEERING &amp; TECHNOLOGY LABS</span>
+<a href="#dash" data-ar="اللوحة" data-en="Dashboard">اللوحة</a>
+<a href="#adc" data-ar="ADC" data-en="ADC">ADC</a>
+<a href="#sen" data-ar="الحساسات" data-en="Sensors">الحساسات</a>
+<a href="#pwm" data-ar="PWM" data-en="PWM">PWM</a>
+<a href="#enc" data-ar="الحركة" data-en="Motion">الحركة</a>
+<a href="#com" data-ar="الاتصالات" data-en="Comms">الاتصالات</a>
+<a href="#est" data-ar="كالمان" data-en="Kalman">كالمان</a>
+<a href="#pow" data-ar="الطاقة" data-en="Power">الطاقة</a>
+<a href="#csv" data-ar="CSV" data-en="CSV">CSV</a>
+<span class="spacer"></span>
+<button id="langBtn" type="button">English</button>
+</nav>
+<main id="main" tabindex="-1">
+<header class="hero">
+<span class="badge">LAB 38 · Developer: MURTAZA</span>
+<h1 data-ar="مختبر هندسة الميكاترونيكس والأنظمة المدمجة" data-en="Mechatronics &amp; Embedded Systems Engineering Lab">مختبر هندسة الميكاترونيكس والأنظمة المدمجة</h1>
+<p class="sub" data-ar="مختبر جامعي تفاعلي بحسابات حقيقية في المتصفح: ADC/DAC وأخذ عيّنات وalias، حساسات ثرمستور وPt100 وجسر ويتستون وخلية حمل، PWM ومحرك DC، إنكودر quadrature ومحرك خطوي ولولب، اتصالات UART/I2C/SPI/CAN، مرشح كالمان تكراري ومرشح مكمّل، طاقة مدمجة وعمر بطارية، وانحدار انجراف من CSV سجل حساس صارم. كل النتائج محسوبة حياً من القيم في الحقول — القيم الظاهرة عند الفتح قيم بداية تعليمية عدّلها لبياناتك، ولا نتائج مكتوبة سلفاً." data-en="An interactive university lab with real in-browser calculations: ADC/DAC, sampling and alias; thermistor, Pt100, Wheatstone bridge and load-cell sensors; PWM and DC motor; quadrature encoder, stepper and screw; UART/I2C/SPI/CAN comms; recursive Kalman and complementary filters; embedded power and battery life; and drift regression from strict sensor-log CSV. Every result is computed live from the field values — values shown on open are educational starting values to edit to your data, with no hard-coded results.">مختبر جامعي تفاعلي بحسابات حقيقية في المتصفح: ADC/DAC وأخذ عيّنات وalias، حساسات ثرمستور وPt100 وجسر ويتستون وخلية حمل، PWM ومحرك DC، إنكودر quadrature ومحرك خطوي ولولب، اتصالات UART/I2C/SPI/CAN، مرشح كالمان تكراري ومرشح مكمّل، طاقة مدمجة وعمر بطارية، وانحدار انجراف من CSV سجل حساس صارم. كل النتائج محسوبة حياً من القيم في الحقول — القيم الظاهرة عند الفتح قيم بداية تعليمية عدّلها لبياناتك، ولا نتائج مكتوبة سلفاً.</p>
+<p class="note"><strong data-ar="المطور مرتضى / Developer Mortada" data-en="Developer Mortada / المطور مرتضى">المطور مرتضى / Developer Mortada</strong> · MURTAZA ENGINEERING &amp; TECHNOLOGY LABS</p>
+<div class="warnbox" data-ar="⚠ تعليمي فقط: ليس تصميم منتج أو PCB، ولا سلامة كهربائية، ولا مطابقة EMC أو أي كود أو معيار. النماذج المثالية/التقريبية موسومة صراحة وحدودها موثقة داخل كل قسم، والعيّنة الاصطناعية موسومة." data-en="⚠ Educational only: not product or PCB design, not electrical safety, and not EMC or any code/standard compliance. Ideal/approximate models are explicitly labelled with limits documented in each section, and the synthetic sample is labelled.">⚠ تعليمي فقط: ليس تصميم منتج أو PCB، ولا سلامة كهربائية، ولا مطابقة EMC أو أي كود أو معيار. النماذج المثالية/التقريبية موسومة صراحة وحدودها موثقة داخل كل قسم، والعيّنة الاصطناعية موسومة.</div>
+</header>
+
+<section class="card" id="dash">
+<h2 data-ar="📊 لوحة التحكم الحية — 14 مؤشراً محسوباً" data-en="📊 Live dashboard — 14 computed indicators">📊 لوحة التحكم الحية — 14 مؤشراً محسوباً</h2>
+<p class="note" data-ar="المؤشرات من الأقسام 1–7 وتتحدث فوراً مع مدخلاتها (قسم CSV يحدّث رسمه وجدوله). القيمة «—» تعني مدخلاً غير صالح في قسمها. القيم عند الفتح قيم بداية تعليمية، وعيّنة CSV اصطناعية موسومة." data-en="Indicators come from sections 1–7 and update instantly with their inputs (the CSV section updates its chart and table). “—” means an invalid input in its section. Values on open are educational starting values, and the CSV sample is labelled synthetic.">المؤشرات من الأقسام 1–7 وتتحدث فوراً مع مدخلاتها (قسم CSV يحدّث رسمه وجدوله). القيمة «—» تعني مدخلاً غير صالح في قسمها. القيم عند الفتح قيم بداية تعليمية، وعيّنة CSV اصطناعية موسومة.</p>
+<div class="kpis" id="kpis"></div>
+<div class="charts">
+<canvas class="chart" id="chAdc" role="img" data-aria-ar="رسم تكمية ADC حول جهد الدخل" data-aria-en="ADC quantisation around input voltage chart" aria-label="رسم تكمية ADC حول جهد الدخل"></canvas>
+<canvas class="chart" id="chKalman" role="img" data-aria-ar="رسم تقارب تقدير كالمان" data-aria-en="Kalman estimate convergence chart" aria-label="رسم تقارب تقدير كالمان"></canvas>
+<canvas class="chart" id="chPwm" role="img" data-aria-ar="رسم موجة PWM والجهد المتوسط" data-aria-en="PWM waveform and average voltage chart" aria-label="رسم موجة PWM والجهد المتوسط"></canvas>
+</div>
+<div class="row">
+<button id="expCsv" type="button" data-ar="⬇ تصدير CSV" data-en="⬇ Export CSV">⬇ تصدير CSV</button>
+<button id="expJson" type="button" data-ar="⬇ تصدير JSON" data-en="⬇ Export JSON">⬇ تصدير JSON</button>
+</div>
+<h3 data-ar="سجل الأحداث" data-en="Event log">سجل الأحداث</h3>
+<div class="log" id="eventLog" aria-live="polite"></div>
+<div class="vh" id="errAlert" role="status" aria-live="polite"></div>
+</section>
+
+<section class="card" id="adc">
+<h2><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#38e1ff" stroke-width="2" aria-hidden="true"><path d="M3 17h4v-6h4v6h4V7h6"/></svg> <span data-ar="1) ADC / DAC وأخذ العيّنات" data-en="1) ADC / DAC &amp; sampling">1) ADC / DAC وأخذ العيّنات</span></h2>
+<p class="note" data-ar="حدود النموذج: محوّل مثالي بلا INL/DNL ولا ضوضاء مرجع ولا زمن استقرار؛ SNR التكمية مثالية موسومة (موجة جيبية كاملة المدى)، وENOB من SINAD تدخله أنت، وكسب فرط أخذ العيّنات يفترض ضوضاء بيضاء وترشيحاً مثالياً. alias حساب طيّ رياضي دقيق لتردد واحد." data-en="Model limits: ideal converter with no INL/DNL, reference noise or settling time; quantisation SNR is labelled ideal (full-scale sine), ENOB comes from a SINAD you enter, and oversampling gain assumes white noise and ideal filtering. Alias is exact mathematical folding for a single frequency.">حدود النموذج: محوّل مثالي بلا INL/DNL ولا ضوضاء مرجع ولا زمن استقرار؛ SNR التكمية مثالية موسومة (موجة جيبية كاملة المدى)، وENOB من SINAD تدخله أنت، وكسب فرط أخذ العيّنات يفترض ضوضاء بيضاء وترشيحاً مثالياً. alias حساب طيّ رياضي دقيق لتردد واحد.</p>
+<div class="eq">LSB = Vref/2^N   code = clip(floor(Vin/LSB), 0, 2^N−1)   SNR_ideal = 6.02N+1.76 dB (موسومة مثالية / labelled ideal)
+ENOB = (SINAD−1.76)/6.02   f_Nyq = fs/2   alias = min(fin mod fs, fs − (fin mod fs))   OSR gain = 10·log10(OSR) dB (موسوم / labelled)</div>
+<div class="grid">
+<label><span data-ar="عدد البتات N" data-en="Bits N">عدد البتات N</span><input id="aBits" type="text" inputmode="decimal" value="12"></label>
+<label><span data-ar="الجهد المرجعي Vref (V)" data-en="Reference Vref (V)">الجهد المرجعي Vref (V)</span><input id="aVref" type="text" inputmode="decimal" value="3.3"></label>
+<label><span data-ar="جهد الدخل Vin (V)" data-en="Input Vin (V)">جهد الدخل Vin (V)</span><input id="aVin" type="text" inputmode="decimal" value="1.65"></label>
+<label><span data-ar="كود DAC" data-en="DAC code">كود DAC</span><input id="aDac" type="text" inputmode="decimal" value="2048"></label>
+<label><span data-ar="تردد أخذ العيّنات fs (Hz)" data-en="Sample rate fs (Hz)">تردد أخذ العيّنات fs (Hz)</span><input id="aFs" type="text" inputmode="decimal" value="10000"></label>
+<label><span data-ar="تردد الإشارة fin (Hz)" data-en="Signal fin (Hz)">تردد الإشارة fin (Hz)</span><input id="aFin" type="text" inputmode="decimal" value="12000"></label>
+<label><span data-ar="SINAD المقاس (dB) — مدخل" data-en="Measured SINAD (dB) — entered">SINAD المقاس (dB) — مدخل</span><input id="aSinad" type="text" inputmode="decimal" value="68"></label>
+<label><span data-ar="نسبة فرط أخذ العيّنات OSR" data-en="Oversampling ratio OSR">نسبة فرط أخذ العيّنات OSR</span><input id="aOsr" type="text" inputmode="decimal" value="16"></label>
+</div>
+<div class="out" id="outAdc"></div>
+</section>
+
+<section class="card" id="sen">
+<h2><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#34ffb2" stroke-width="2" aria-hidden="true"><path d="M12 3v10"/><circle cx="12" cy="17" r="4"/></svg> <span data-ar="2) الحساسات — ثرمستور وPt100 وجسر وخلية حمل" data-en="2) Sensors — thermistor, Pt100, bridge &amp; load cell">2) الحساسات — ثرمستور وPt100 وجسر وخلية حمل</span></h2>
+<p class="note" data-ar="حدود النموذج: Beta تقريب بمعامل واحد صالح حول T0 فقط؛ Pt100 بمعاملات IEC القياسية (A/B/C) بلا تسخين ذاتي ولا مقاومة أسلاك؛ ربع الجسر يفترض مقاومة واحدة نشطة وإثارة مثالية بلا تعويض حرارة؛ خلية الحمل خطية تماماً هنا بلا زحف/هسترة." data-en="Model limits: single-coefficient Beta is valid only around T0; Pt100 uses standard IEC A/B/C coefficients with no self-heating or lead resistance; quarter bridge assumes one active gauge and ideal excitation with no temperature compensation; load cell is perfectly linear here with no creep/hysteresis.">حدود النموذج: Beta تقريب بمعامل واحد صالح حول T0 فقط؛ Pt100 بمعاملات IEC القياسية (A/B/C) بلا تسخين ذاتي ولا مقاومة أسلاك؛ ربع الجسر يفترض مقاومة واحدة نشطة وإثارة مثالية بلا تعويض حرارة؛ خلية الحمل خطية تماماً هنا بلا زحف/هسترة.</p>
+<div class="eq">R(T) = R0·exp[β(1/T − 1/T0)]  [K]   Pt100: R = 100[1+AT+BT² (+C(T−100)T³ for T&lt;0)]
+Quarter bridge exact: Vout/Vex = x/(4+2x), x=ΔR/R   (تقريب خطي x/4 معروض مع الفرق / linear approx. x/4 shown with difference)   Load cell: mV = sens·Vex·(load/capacity)</div>
+<div class="grid">
+<label><span data-ar="R0 الثرمستور عند T0 (Ω)" data-en="Thermistor R0 at T0 (Ω)">R0 الثرمستور عند T0 (Ω)</span><input id="sR0" type="text" inputmode="decimal" value="10000"></label>
+<label><span data-ar="معامل Beta (K)" data-en="Beta coefficient (K)">معامل Beta (K)</span><input id="sBeta" type="text" inputmode="decimal" value="3950"></label>
+<label><span data-ar="حرارة مرجعية T0 (°C)" data-en="Reference T0 (°C)">حرارة مرجعية T0 (°C)</span><input id="sT0" type="text" inputmode="decimal" value="25"></label>
+<label><span data-ar="حرارة الثرمستور T (°C)" data-en="Thermistor temperature T (°C)">حرارة الثرمستور T (°C)</span><input id="sT" type="text" inputmode="decimal" value="40"></label>
+<label><span data-ar="مقاومة مقاسة R (Ω)" data-en="Measured resistance R (Ω)">مقاومة مقاسة R (Ω)</span><input id="sRmeas" type="text" inputmode="decimal" value="5000"></label>
+<label><span data-ar="حرارة Pt100 (°C)" data-en="Pt100 temperature (°C)">حرارة Pt100 (°C)</span><input id="sPtT" type="text" inputmode="decimal" value="100"></label>
+<label><span data-ar="ΔR/R للجسر (%)" data-en="Bridge ΔR/R (%)">ΔR/R للجسر (%)</span><input id="sBridgePct" type="text" inputmode="decimal" value="0.1"></label>
+<label><span data-ar="إثارة الجسر Vex (V)" data-en="Bridge excitation Vex (V)">إثارة الجسر Vex (V)</span><input id="sVex" type="text" inputmode="decimal" value="5"></label>
+<label><span data-ar="حساسية خلية الحمل (mV/V)" data-en="Load-cell sensitivity (mV/V)">حساسية خلية الحمل (mV/V)</span><input id="sSens" type="text" inputmode="decimal" value="2"></label>
+<label><span data-ar="سعة خلية الحمل (kg)" data-en="Load-cell capacity (kg)">سعة خلية الحمل (kg)</span><input id="sCap" type="text" inputmode="decimal" value="100"></label>
+<label><span data-ar="الحمل الحالي (kg)" data-en="Current load (kg)">الحمل الحالي (kg)</span><input id="sLoad" type="text" inputmode="decimal" value="50"></label>
+<label><span data-ar="إثارة خلية الحمل (V)" data-en="Load-cell excitation (V)">إثارة خلية الحمل (V)</span><input id="sVexLc" type="text" inputmode="decimal" value="5"></label>
+</div>
+<div class="out" id="outSen"></div>
+</section>
+
+<section class="card" id="pwm">
+<h2><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#ff5ea8" stroke-width="2" aria-hidden="true"><path d="M2 18V6h7v12h7V6h6"/></svg> <span data-ar="3) PWM ومحرك DC" data-en="3) PWM &amp; DC motor">3) PWM ومحرك DC</span></h2>
+<p class="note" data-ar="حدود النموذج: تموّج التيار نموذج مثالي موسوم يفترض حالة مستقرة بقوة دافعة عكسية E≈D·V ومحاثة ثابتة، بلا مقاومة ملف ولا هبوط مفاتيح؛ الزمن الميت لانتقالين في نصف جسر واحد (2·td)؛ خسائر التبديل تقريبية موسومة بلا خسائر توصيل/استرداد؛ سرعة Kv·Vavg بلا حمل ولا احتكاك. مجالات عملية موثقة: f من 1Hz إلى 10MHz وL من 0.001mH فأعلى، و2·td أو tr+tf بمقدار الدورة أو أكثر خطأ مجال لأن النموذج ينهار — ليست تصميم محرك/مبدّل ولا سلامة كهربائية." data-en="Model limits: current ripple is a labelled ideal model assuming steady state with back-EMF E≈D·V and constant inductance, no winding resistance or switch drops; dead time covers two transitions in one half-bridge (2·td); switching loss is labelled approximate with no conduction/recovery losses; Kv·Vavg speed is no-load with no friction. Documented practical ranges: f from 1 Hz to 10 MHz and L from 0.001 mH up; 2·td or tr+tf reaching the period is a domain error because the model collapses — not motor/drive design or electrical safety.">حدود النموذج: تموّج التيار نموذج مثالي موسوم يفترض حالة مستقرة بقوة دافعة عكسية E≈D·V ومحاثة ثابتة، بلا مقاومة ملف ولا هبوط مفاتيح؛ الزمن الميت لانتقالين في نصف جسر واحد (2·td)؛ خسائر التبديل تقريبية موسومة بلا خسائر توصيل/استرداد؛ سرعة Kv·Vavg بلا حمل ولا احتكاك. مجالات عملية موثقة: f من 1Hz إلى 10MHz وL من 0.001mH فأعلى، و2·td أو tr+tf بمقدار الدورة أو أكثر خطأ مجال لأن النموذج ينهار — ليست تصميم محرك/مبدّل ولا سلامة كهربائية.</p>
+<div class="eq">Vavg = D·V   ΔI = V·D(1−D)/(L·f)  (مثالي موسوم، E≈D·V حالة مستقرة / labelled ideal, steady-state E≈D·V)   dead-time share = 2·td·f (انتقالان/نصف جسر / two transitions, half-bridge)
+P_sw ≈ ½·V·I·(tr+tf)·f  (تقريبية موسومة / labelled approx.)   speed ≈ Kv·Vavg  (بلا حمل، موسومة / no load, labelled)</div>
+<div class="grid">
+<label><span data-ar="جهد الناقل V (V)" data-en="Bus voltage V (V)">جهد الناقل V (V)</span><input id="pV" type="text" inputmode="decimal" value="24"></label>
+<label><span data-ar="دورة العمل D (%)" data-en="Duty cycle D (%)">دورة العمل D (%)</span><input id="pDuty" type="text" inputmode="decimal" value="50"></label>
+<label><span data-ar="تردد PWM (Hz)" data-en="PWM frequency (Hz)">تردد PWM (Hz)</span><input id="pF" type="text" inputmode="decimal" value="20000"></label>
+<label><span data-ar="محاثة المحرك L (mH)" data-en="Motor inductance L (mH)">محاثة المحرك L (mH)</span><input id="pL" type="text" inputmode="decimal" value="1"></label>
+<label><span data-ar="زمن ميت dead-time (ns)" data-en="Dead time (ns)">زمن ميت dead-time (ns)</span><input id="pDead" type="text" inputmode="decimal" value="200"></label>
+<label><span data-ar="زمن صعود tr (ns)" data-en="Rise time tr (ns)">زمن صعود tr (ns)</span><input id="pTr" type="text" inputmode="decimal" value="50"></label>
+<label><span data-ar="زمن هبوط tf (ns)" data-en="Fall time tf (ns)">زمن هبوط tf (ns)</span><input id="pTf" type="text" inputmode="decimal" value="50"></label>
+<label><span data-ar="تيار الحمل I (A)" data-en="Load current I (A)">تيار الحمل I (A)</span><input id="pI" type="text" inputmode="decimal" value="2"></label>
+<label><span data-ar="ثابت سرعة Kv (rpm/V)" data-en="Speed constant Kv (rpm/V)">ثابت سرعة Kv (rpm/V)</span><input id="pKv" type="text" inputmode="decimal" value="100"></label>
+</div>
+<div class="out" id="outPwm"></div>
+</section>
+
+<section class="card" id="enc">
+<h2><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#8a7dff" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4v4M12 16v4M4 12h4M16 12h4"/></svg> <span data-ar="4) إنكودر وحركة — quadrature ومحرك خطوي ولولب" data-en="4) Encoder &amp; motion — quadrature, stepper &amp; screw">4) إنكودر وحركة — quadrature ومحرك خطوي ولولب</span></h2>
+<p class="note" data-ar="حدود النموذج: عدّ ×4 مثالي بلا اهتزاز/ارتداد إشارة ولا أخطاء تركيب؛ دقة خطية اسمية بلا خلوص (backlash) ولا مرونة ولا خطأ تقدم لولبي؛ microstep يفترض خطوات متساوية تماماً وهو غير صحيح تحت الحمل في محرك حقيقي." data-en="Model limits: ideal ×4 counting with no signal jitter/bounce or mounting errors; nominal linear resolution with no backlash, compliance or lead error; microstepping assumes perfectly equal steps, untrue under load in a real motor.">حدود النموذج: عدّ ×4 مثالي بلا اهتزاز/ارتداد إشارة ولا أخطاء تركيب؛ دقة خطية اسمية بلا خلوص (backlash) ولا مرونة ولا خطأ تقدم لولبي؛ microstep يفترض خطوات متساوية تماماً وهو غير صحيح تحت الحمل في محرك حقيقي.</p>
+<div class="eq">counts/rev = 4·PPR   rpm = (counts/(4·PPR))/gate·60   angular res. = 360/(4·PPR)
+steps/rev = full steps × microstep   linear res. = lead/steps-per-rev   linear speed = step-rate/steps-per-rev × lead</div>
+<div class="grid">
+<label><span data-ar="نبضات الإنكودر PPR" data-en="Encoder PPR">نبضات الإنكودر PPR</span><input id="ePpr" type="text" inputmode="decimal" value="1024"></label>
+<label><span data-ar="عدّات مقاسة" data-en="Measured counts">عدّات مقاسة</span><input id="eCounts" type="text" inputmode="decimal" value="40960"></label>
+<label><span data-ar="بوابة زمنية (s)" data-en="Gate time (s)">بوابة زمنية (s)</span><input id="eGate" type="text" inputmode="decimal" value="1"></label>
+<label><span data-ar="خطوات كاملة/دورة" data-en="Full steps/rev">خطوات كاملة/دورة</span><input id="eSteps" type="text" inputmode="decimal" value="200"></label>
+<label><span data-ar="تقسيم microstep" data-en="Microstep division">تقسيم microstep</span><input id="eMicro" type="text" inputmode="decimal" value="16"></label>
+<label><span data-ar="تقدم لولبي (mm/rev)" data-en="Screw lead (mm/rev)">تقدم لولبي (mm/rev)</span><input id="eLead" type="text" inputmode="decimal" value="5"></label>
+<label><span data-ar="معدل خطوات (steps/s)" data-en="Step rate (steps/s)">معدل خطوات (steps/s)</span><input id="eRate" type="text" inputmode="decimal" value="1600"></label>
+</div>
+<div class="out" id="outEnc"></div>
+</section>
+
+<section class="card" id="com">
+<h2><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#38e1ff" stroke-width="2" aria-hidden="true"><path d="M4 12h4l2-6 4 12 2-6h4"/></svg> <span data-ar="5) اتصالات مدمجة — UART وI2C وSPI وCAN" data-en="5) Embedded comms — UART, I2C, SPI &amp; CAN">5) اتصالات مدمجة — UART وI2C وSPI وCAN</span></h2>
+<p class="note" data-ar="حدود النموذج: UART بلا فواصل بين الإطارات، وإنتاجيته إطارات/ثانية ومكافئ بايت = إطارات×بتات البيانات/8 (يساوي بايت/ث فقط عند 8 بتات)؛ I2C تقريبي موسوم (9 بت/بايت مع ACK + بتّا START/STOP، بلا clock stretching أو repeated start أو تحكيم)؛ زمن SPI مثالي موسوم (بلا CS setup/hold ولا فواصل بين البايتات)؛ CAN كلاسيكي بإطار قياسي 11-bit ببتات تقريبية موسومة 47+8n شاملة IFS قبل bit stuffing وبلا إطارات خطأ/إعادة (الإطار الممتد 29-bit أكبر) — الحمل الحقيقي أعلى. ليست مطابقة بروتوكول/EMC." data-en="Model limits: UART with no inter-frame gaps; its throughput is frames/s plus byte-equivalent = frames×dataBits/8 (equal to bytes/s only at 8 data bits); I2C labelled approximate (9 bits/byte with ACK + 2 START/STOP bits, no clock stretching, repeated start or arbitration); SPI time is labelled ideal (no CS setup/hold or inter-byte gaps); classic CAN standard 11-bit frame, labelled approximate 47+8n bits including IFS before bit stuffing, no error/retransmission frames (extended 29-bit frames are larger) — real load is higher. Not protocol/EMC compliance.">حدود النموذج: UART بلا فواصل بين الإطارات، وإنتاجيته إطارات/ثانية ومكافئ بايت = إطارات×بتات البيانات/8 (يساوي بايت/ث فقط عند 8 بتات)؛ I2C تقريبي موسوم (9 بت/بايت مع ACK + بتّا START/STOP، بلا clock stretching أو repeated start أو تحكيم)؛ زمن SPI مثالي موسوم (بلا CS setup/hold ولا فواصل بين البايتات)؛ CAN كلاسيكي بإطار قياسي 11-bit ببتات تقريبية موسومة 47+8n شاملة IFS قبل bit stuffing وبلا إطارات خطأ/إعادة (الإطار الممتد 29-bit أكبر) — الحمل الحقيقي أعلى. ليست مطابقة بروتوكول/EMC.</p>
+<div class="eq">UART frame = 1+data+parity+stop bits   frames/s = baud/frame-bits   byte-equivalent/s = frames/s × dataBits/8 (بايت/ث فقط عند 8 بتات / bytes/s only at 8 data bits)   efficiency = data/frame-bits
+I2C ≈ 9·bytes+2 bits (تقريبي موسوم / labelled approx.)   SPI time = 8·bytes/f (مثالي موسوم: بلا CS setup/hold أو فواصل / labelled ideal: no CS setup/hold or gaps)   CAN std 11-bit ≈ 47+8n bits incl. IFS before stuffing (تقريبي موسوم، الممتد 29-bit أكبر / labelled approx., extended 29-bit larger), load = fps·bits/rate</div>
+<div class="grid">
+<label><span data-ar="معدل UART (baud)" data-en="UART baud rate">معدل UART (baud)</span><input id="cBaud" type="text" inputmode="decimal" value="115200"></label>
+<label><span data-ar="بتات بيانات UART" data-en="UART data bits">بتات بيانات UART</span><input id="cData" type="text" inputmode="decimal" value="8"></label>
+<label><span data-ar="تكافؤ UART" data-en="UART parity">تكافؤ UART</span><select id="cParity"><option value="none" data-ar="بلا تكافؤ" data-en="None">بلا تكافؤ</option><option value="even" data-ar="زوجي" data-en="Even">زوجي</option><option value="odd" data-ar="فردي" data-en="Odd">فردي</option></select></label>
+<label><span data-ar="بتات توقف UART" data-en="UART stop bits">بتات توقف UART</span><select id="cStop"><option value="1" selected>1</option><option value="1.5">1.5</option><option value="2">2</option></select></label>
+<label><span data-ar="تردد I2C (Hz)" data-en="I2C frequency (Hz)">تردد I2C (Hz)</span><input id="cI2cF" type="text" inputmode="decimal" value="400000"></label>
+<label><span data-ar="بايتات I2C شاملة العنوان" data-en="I2C bytes incl. address">بايتات I2C شاملة العنوان</span><input id="cI2cBytes" type="text" inputmode="decimal" value="10"></label>
+<label><span data-ar="تردد SPI (Hz)" data-en="SPI frequency (Hz)">تردد SPI (Hz)</span><input id="cSpiF" type="text" inputmode="decimal" value="8000000"></label>
+<label><span data-ar="بايتات SPI" data-en="SPI bytes">بايتات SPI</span><input id="cSpiBytes" type="text" inputmode="decimal" value="64"></label>
+<label><span data-ar="معدل CAN (bit/s)" data-en="CAN bit rate (bit/s)">معدل CAN (bit/s)</span><input id="cCanRate" type="text" inputmode="decimal" value="500000"></label>
+<label><span data-ar="بايتات بيانات CAN (0–8)" data-en="CAN data bytes (0–8)">بايتات بيانات CAN (0–8)</span><input id="cCanBytes" type="text" inputmode="decimal" value="8"></label>
+<label><span data-ar="إطارات CAN/ثانية" data-en="CAN frames/second">إطارات CAN/ثانية</span><input id="cCanFps" type="text" inputmode="decimal" value="100"></label>
+</div>
+<div class="out" id="outCom"></div>
+</section>
+
+<section class="card" id="est">
+<h2><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#34ffb2" stroke-width="2" aria-hidden="true"><path d="M3 19c6 0 6-12 12-12h6"/><circle cx="19" cy="7" r="2"/></svg> <span data-ar="6) مرشحات تقدير — كالمان 1D ومكمّل" data-en="6) Estimation filters — 1-D Kalman &amp; complementary">6) مرشحات تقدير — كالمان 1D ومكمّل</span></h2>
+<p class="note" data-ar="حدود النموذج: كالمان خطي أحادي البعد بلا نموذج حركة (تنبؤ: x ثابت، P+=Q) وضوضاء غاوسية بيضاء مفترضة؛ Q وR منك ولا تُقدَّر من بيانات. المرشح المكمّل خطوة واحدة بزاوية سابقة مدخلة، بلا انجراف جيرو أو اهتزاز مسرّع." data-en="Model limits: linear 1-D Kalman with no motion model (predict: x constant, P+=Q) and assumed white Gaussian noise; Q and R are yours, not estimated from data. Complementary filter is one step from an entered previous angle, with no gyro drift or accelerometer vibration.">حدود النموذج: كالمان خطي أحادي البعد بلا نموذج حركة (تنبؤ: x ثابت، P+=Q) وضوضاء غاوسية بيضاء مفترضة؛ Q وR منك ولا تُقدَّر من بيانات. المرشح المكمّل خطوة واحدة بزاوية سابقة مدخلة، بلا انجراف جيرو أو اهتزاز مسرّع.</p>
+<div class="eq">Predict: P ← P+Q   K = P/(P+R)   Update: x ← x+K(z−x),  P ← (1−K)P   (N خطوة تكرارية، قياس ثابت أو منحدر / iterated N steps, constant or ramp z)
+Complementary: angle = α·(prev + gyro·dt) + (1−α)·accel-angle</div>
+<div class="grid">
+<label><span data-ar="ضوضاء عملية Q" data-en="Process noise Q">ضوضاء عملية Q</span><input id="kQ" type="text" inputmode="decimal" value="0.01"></label>
+<label><span data-ar="ضوضاء قياس R" data-en="Measurement noise R">ضوضاء قياس R</span><input id="kR" type="text" inputmode="decimal" value="0.1"></label>
+<label><span data-ar="تقدير ابتدائي x0" data-en="Initial estimate x0">تقدير ابتدائي x0</span><input id="kX0" type="text" inputmode="decimal" value="0"></label>
+<label><span data-ar="تباين ابتدائي P0" data-en="Initial covariance P0">تباين ابتدائي P0</span><input id="kP0" type="text" inputmode="decimal" value="1"></label>
+<label><span data-ar="قياس z (ثابت أو بداية منحدر)" data-en="Measurement z (constant or ramp start)">قياس z (ثابت أو بداية منحدر)</span><input id="kZ" type="text" inputmode="decimal" value="10"></label>
+<label><span data-ar="وضع القياس" data-en="Measurement mode">وضع القياس</span><select id="kMode"><option value="const" data-ar="ثابت" data-en="Constant">ثابت</option><option value="ramp" data-ar="منحدر" data-en="Ramp">منحدر</option></select></label>
+<label><span data-ar="ميل المنحدر/خطوة" data-en="Ramp slope/step">ميل المنحدر/خطوة</span><input id="kSlope" type="text" inputmode="decimal" value="0.1"></label>
+<label><span data-ar="عدد خطوات كالمان" data-en="Kalman steps">عدد خطوات كالمان</span><input id="kN" type="text" inputmode="decimal" value="50"></label>
+<label><span data-ar="معامل مكمّل alpha" data-en="Complementary alpha">معامل مكمّل alpha</span><input id="kAlpha" type="text" inputmode="decimal" value="0.98"></label>
+<label><span data-ar="معدل جيرو (°/s)" data-en="Gyro rate (°/s)">معدل جيرو (°/s)</span><input id="kGyro" type="text" inputmode="decimal" value="10"></label>
+<label><span data-ar="فترة عيّنة dt (s)" data-en="Sample period dt (s)">فترة عيّنة dt (s)</span><input id="kDt" type="text" inputmode="decimal" value="0.01"></label>
+<label><span data-ar="زاوية مسرّع (°)" data-en="Accelerometer angle (°)">زاوية مسرّع (°)</span><input id="kAccel" type="text" inputmode="decimal" value="5"></label>
+<label><span data-ar="زاوية سابقة (°)" data-en="Previous angle (°)">زاوية سابقة (°)</span><input id="kPrev" type="text" inputmode="decimal" value="0"></label>
+</div>
+<div class="out" id="outEst"></div>
+</section>
+
+<section class="card" id="pow">
+<h2><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#ffd166" stroke-width="2" aria-hidden="true"><path d="M13 2 4 14h6l-1 8 9-12h-6z"/></svg> <span data-ar="7) طاقة مدمجة — منظمات وبطارية وholdup" data-en="7) Embedded power — regulators, battery &amp; holdup">7) طاقة مدمجة — منظمات وبطارية وholdup</span></h2>
+<p class="note" data-ar="حدود النموذج: منظم خطي بلا تيار سكون؛ buck بكفاءة واحدة مدخلة ثابتة عند كل حمل؛ عمر بطارية بسعة اسمية × عامل خفض موسوم تدخله أنت (بلا منحنى تفريغ/حرارة/شيخوخة)؛ مكثف holdup مثالي بلا ESR ولا تسرب. ليست تصميم طاقة/PCB ولا سلامة كهربائية." data-en="Model limits: linear regulator with no quiescent current; buck with one entered constant efficiency at all loads; battery life from nominal capacity × a labelled derating factor you enter (no discharge curve/temperature/ageing); ideal holdup capacitor with no ESR or leakage. Not power/PCB design or electrical safety.">حدود النموذج: منظم خطي بلا تيار سكون؛ buck بكفاءة واحدة مدخلة ثابتة عند كل حمل؛ عمر بطارية بسعة اسمية × عامل خفض موسوم تدخله أنت (بلا منحنى تفريغ/حرارة/شيخوخة)؛ مكثف holdup مثالي بلا ESR ولا تسرب. ليست تصميم طاقة/PCB ولا سلامة كهربائية.</p>
+<div class="eq">Linear: η = Vout/Vin,  heat = (Vin−Vout)·Iout   Buck: Pin = Vout·Iout/η_entered,  Iin = Pin/Vin
+I_avg = I_active·duty + I_sleep·(1−duty)   life = capacity·derating(موسوم/labelled)/I_avg   C_holdup = I·Δt/ΔV</div>
+<div class="grid">
+<label><span data-ar="جهد دخل Vin (V)" data-en="Input Vin (V)">جهد دخل Vin (V)</span><input id="wVin" type="text" inputmode="decimal" value="12"></label>
+<label><span data-ar="جهد خرج Vout (V)" data-en="Output Vout (V)">جهد خرج Vout (V)</span><input id="wVout" type="text" inputmode="decimal" value="5"></label>
+<label><span data-ar="تيار خرج Iout (A)" data-en="Output Iout (A)">تيار خرج Iout (A)</span><input id="wIout" type="text" inputmode="decimal" value="0.5"></label>
+<label><span data-ar="كفاءة buck المدخلة (%)" data-en="Entered buck efficiency (%)">كفاءة buck المدخلة (%)</span><input id="wBuckEff" type="text" inputmode="decimal" value="90"></label>
+<label><span data-ar="تيار نوم (µA)" data-en="Sleep current (µA)">تيار نوم (µA)</span><input id="wSleepUa" type="text" inputmode="decimal" value="10"></label>
+<label><span data-ar="تيار نشاط (mA)" data-en="Active current (mA)">تيار نشاط (mA)</span><input id="wActiveMa" type="text" inputmode="decimal" value="50"></label>
+<label><span data-ar="دورة نشاط (%)" data-en="Active duty cycle (%)">دورة نشاط (%)</span><input id="wDutyPct" type="text" inputmode="decimal" value="1"></label>
+<label><span data-ar="سعة بطارية (mAh)" data-en="Battery capacity (mAh)">سعة بطارية (mAh)</span><input id="wBatt" type="text" inputmode="decimal" value="2000"></label>
+<label><span data-ar="عامل خفض سعة موسوم (0–1)" data-en="Labelled derating factor (0–1)">عامل خفض سعة موسوم (0–1)</span><input id="wDerate" type="text" inputmode="decimal" value="0.8"></label>
+<label><span data-ar="تيار holdup (A)" data-en="Holdup current (A)">تيار holdup (A)</span><input id="wHoldI" type="text" inputmode="decimal" value="0.1"></label>
+<label><span data-ar="زمن holdup (ms)" data-en="Holdup time (ms)">زمن holdup (ms)</span><input id="wHoldMs" type="text" inputmode="decimal" value="10"></label>
+<label><span data-ar="هبوط مسموح ΔV (V)" data-en="Allowed droop ΔV (V)">هبوط مسموح ΔV (V)</span><input id="wHoldDv" type="text" inputmode="decimal" value="0.5"></label>
+</div>
+<div class="out" id="outPow"></div>
+</section>
+
+<section class="card" id="csv">
+<h2><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#8a7dff" stroke-width="2" aria-hidden="true"><path d="M4 4h16v16H4zM4 10h16M10 10v10"/></svg> <span data-ar="8) CSV صارم — سجل حساس: إحصاءات وانجراف وضوضاء" data-en="8) Strict CSV — sensor log: statistics, drift &amp; noise">8) CSV صارم — سجل حساس: إحصاءات وانجراف وضوضاء</span></h2>
+<p class="note" data-ar="صيغة صارمة: الترويسة الدقيقة time_s,value فقط، ≥5 صفوف، زمن متزايد بصرامة، بلا اقتباس أو أعمدة/صفوف زائدة أو فراغات أو نصوص أو NaN. إحصاءات mean/std عيّني/min/max، انحدار خطي: انجراف/ثانية وR² وRMSE، وضوضاء = انحراف البقايا بدرجات حرية n−2. العيّنة الافتراضية اصطناعية موسومة — استبدلها بقياساتك." data-en="Strict format: exact header time_s,value only, ≥5 rows, strictly increasing time, no quotes, extra columns/rows, blanks, text or NaN. Statistics: mean/sample std/min/max; linear regression drift/s, R² and RMSE; noise = residual std with n−2 degrees of freedom. The default sample is labelled synthetic — replace it with your measurements.">صيغة صارمة: الترويسة الدقيقة time_s,value فقط، ≥5 صفوف، زمن متزايد بصرامة، بلا اقتباس أو أعمدة/صفوف زائدة أو فراغات أو نصوص أو NaN. إحصاءات mean/std عيّني/min/max، انحدار خطي: انجراف/ثانية وR² وRMSE، وضوضاء = انحراف البقايا بدرجات حرية n−2. العيّنة الافتراضية اصطناعية موسومة — استبدلها بقياساتك.</p>
+<div class="eq">value = intercept + slope·time_s   drift = slope [units/s]   R², RMSE, noise = residual std (n−2 dof)</div>
+<div class="row">
+<button id="csvSample" type="button" data-ar="تحميل العيّنة الاصطناعية الموسومة" data-en="Load labelled synthetic sample">تحميل العيّنة الاصطناعية الموسومة</button>
+<button id="csvClear" type="button" data-ar="مسح" data-en="Clear">مسح</button>
+<label style="flex:1;min-width:min(100%,220px)"><span data-ar="أو ارفع ملف CSV (يبقى على جهازك، ≤1MB)" data-en="Or upload a CSV file (stays on your device, ≤1MB)">أو ارفع ملف CSV (يبقى على جهازك، ≤1MB)</span>
+<input id="csvFile" type="file" accept=".csv,text/csv,text/plain"></label>
+</div>
+<label><span data-ar="بيانات CSV — الترويسة الدقيقة time_s,value فقط" data-en="CSV data — exact header time_s,value only">بيانات CSV — الترويسة الدقيقة time_s,value فقط</span>
+<textarea id="csvText" spellcheck="false"></textarea></label>
+<p class="note" id="csvSource"></p>
+<canvas class="chart" id="chCsv" role="img" data-aria-ar="رسم بيانات سجل الحساس وخط الانحدار" data-aria-en="Sensor-log data and regression line chart" aria-label="رسم بيانات سجل الحساس وخط الانحدار"></canvas>
+<div class="tblwrap"><table id="csvTable"></table></div>
+<div class="out" id="outCsv"></div>
+</section>
+
+<section class="card" id="refs">
+<h2 data-ar="المراجع وحدود النموذج العامة" data-en="References &amp; general model limits">المراجع وحدود النموذج العامة</h2>
+<ul class="note">
+<li>Bolton, W. — <em>Mechatronics</em>: <span data-ar="الحساسات والمشغلات والإنكودرات وأنظمة القياس والتحكم المدمجة (استخدام تعليمي)." data-en="sensors, actuators, encoders and embedded measurement/control systems (educational use).">الحساسات والمشغلات والإنكودرات وأنظمة القياس والتحكم المدمجة (استخدام تعليمي).</span></li>
+<li>Horowitz &amp; Hill — <em>The Art of Electronics</em>: <span data-ar="مفاهيم ADC/DAC وأخذ العيّنات والجسور والمنظمات وPWM." data-en="ADC/DAC, sampling, bridge, regulator and PWM concepts.">مفاهيم ADC/DAC وأخذ العيّنات والجسور والمنظمات وPWM.</span></li>
+<li>Kester, W. (Analog Devices) — <span data-ar="مفاهيم SNR/ENOB وSINAD وفرط أخذ العيّنات؛" data-en="SNR/ENOB, SINAD and oversampling concepts;">مفاهيم SNR/ENOB وSINAD وفرط أخذ العيّنات؛</span> Kalman, R. E. (1960) — <span data-ar="الترشيح التكراري الأصلي؛" data-en="the original recursive filter;">الترشيح التكراري الأصلي؛</span> Callendar–Van Dusen / IEC 60751 — <span data-ar="معاملات Pt100 (مفاهيم/معاملات فقط هنا)." data-en="Pt100 coefficients (concepts/coefficients only here).">معاملات Pt100 (مفاهيم/معاملات فقط هنا).</span></li>
+<li data-ar="بروتوكولات UART/I2C/SPI/CAN: مفاهيم إطار وتوقيت فقط هنا — هذا المختبر لا يطابق أي مواصفة بروتوكول أو EMC ولا يدّعي ذلك، وبتات CAN/I2C تقريبية موسومة قبل stuffing/التحكيم." data-en="UART/I2C/SPI/CAN protocols: frame/timing concepts only here — this lab conforms to no protocol or EMC specification and does not claim to; CAN/I2C bit counts are labelled approximations before stuffing/arbitration.">بروتوكولات UART/I2C/SPI/CAN: مفاهيم إطار وتوقيت فقط هنا — هذا المختبر لا يطابق أي مواصفة بروتوكول أو EMC ولا يدّعي ذلك، وبتات CAN/I2C تقريبية موسومة قبل stuffing/التحكيم.</li>
+</ul>
+<p class="note" data-ar="كل قسم يوثّق حدوده داخله. لا بيانات وهمية: المدخلات منك، والعيّنة الوحيدة اصطناعية موسومة في قسم CSV، ولا قياسات حقيقية مدّعاة لأي نموذج مثالي/تقريبي. تعليمي فقط: ليس تصميم منتج/PCB ولا سلامة كهربائية ولا مطابقة EMC/كود." data-en="Every section documents its own limits. No fake data: inputs are yours, the only sample is the labelled synthetic one in the CSV section, and no real measurements are claimed for any ideal/approximate model. Educational only: not product/PCB design, electrical safety, or EMC/code compliance.">كل قسم يوثّق حدوده داخله. لا بيانات وهمية: المدخلات منك، والعيّنة الوحيدة اصطناعية موسومة في قسم CSV، ولا قياسات حقيقية مدّعاة لأي نموذج مثالي/تقريبي. تعليمي فقط: ليس تصميم منتج/PCB ولا سلامة كهربائية ولا مطابقة EMC/كود.</p>
+</section>
+</main>
+<footer>
+<p><strong data-ar="المطور مرتضى / Developer Mortada" data-en="Developer Mortada / المطور مرتضى">المطور مرتضى / Developer Mortada</strong> · Developer: MURTAZA · MURTAZA ENGINEERING &amp; TECHNOLOGY LABS</p>
+<p><a href="https://murtaza-omr.github.io/murtaza-engineering-labs/" data-ar="المنصة الموحدة للمختبرات" data-en="Unified labs platform">المنصة الموحدة للمختبرات</a> · <a href="https://murtaza-omr.github.io/" data-ar="منصة المطور مرتضى" data-en="Mortada Platform">منصة المطور مرتضى</a></p>
+<p>Instagram: <a href="https://instagram.com/hd34">@hd34</a> · <a href="tel:+17633422732">+17633422732</a> · <a href="tel:+447576061496">+447576061496</a></p>
+</footer>
+</div>
+
+<button id="sabBtn" type="button" aria-expanded="false" aria-controls="sabPanel" data-aria-ar="فتح مساعد صابونة AI" data-aria-en="Open Sabouna AI assistant" data-aria-close-ar="إغلاق مساعد صابونة AI" data-aria-close-en="Close Sabouna AI assistant" aria-label="فتح مساعد صابونة AI">
+<span class="eye l"><span class="pupil"></span></span><span class="eye r"><span class="pupil"></span></span>
+</button>
+<div id="sabPanel" role="dialog" aria-label="Sabouna AI">
+<div id="sabHead"><span data-ar="صابونة AI" data-en="Sabouna AI">صابونة AI</span><button id="sabClose" type="button" data-aria-ar="إغلاق" data-aria-en="Close" aria-label="إغلاق">✕</button></div>
+<div id="sabMsgs" aria-live="polite"></div>
+<div id="sabSug"></div>
+<div id="sabForm">
+<input id="sabInput" type="text" data-aria-ar="سؤالك لصابونة AI" data-aria-en="Your question for Sabouna AI" aria-label="سؤالك لصابونة AI" data-ph-ar="اسأل صابونة عن المختبر أو أي سؤال عام…" data-ph-en="Ask Sabouna about the lab or any general question…" placeholder="اسأل صابونة عن المختبر أو أي سؤال عام…">
+<button id="sabSend" type="button" data-ar="إرسال" data-en="Send">إرسال</button>
+</div>
+</div>
+<script>
+"use strict";
+if(window.CanvasRenderingContext2D&&!CanvasRenderingContext2D.prototype.roundRect){CanvasRenderingContext2D.prototype.roundRect=function(x,y,w,h){this.rect(x,y,w,h);};}
+var lang="ar";
+var SAMPLE_CSV="time_s,value\n0,20.02\n1,20.09\n2,20.11\n3,20.18\n4,20.21\n5,20.27\n6,20.30\n7,20.36\n8,20.39\n9,20.46\n";
+var state={},stateErrors={},csvSource="synthetic",csvPoints=[],logEntries=[],generalHistory=[],kalmanSeries=[];
+function $(id){return document.getElementById(id);}
+function L(ar,en){return lang==="ar"?ar:en;}
+function fmt(x,d){if(x===null||x===undefined||!isFinite(x))return "—";if(d===undefined)d=3;
+  if(x===0)return "0"; /* also -0 */
+  if(Math.abs(x)<0.5*Math.pow(10,-d)||Math.abs(x)>=1e15)return x.toExponential(4);
+  return x.toLocaleString("en-US",{maximumFractionDigits:d,minimumFractionDigits:0});}
+function err(ar,en){var e=new Error(en);e.ar=ar;e.en=en;return e;}
+var NUMRE=/^[+-]?(\d+(\.\d*)?|\.\d+)([eE][+-]?\d+)?$/;
+function normDigits(s){return String(s).trim()
+  .replace(/[٠-٩]/g,function(ch){return String(ch.charCodeAt(0)-0x660);})
+  .replace(/[۰-۹]/g,function(ch){return String(ch.charCodeAt(0)-0x6F0);})
+  .replace(/٫/g,".");}
+var FIELD_RULES={},FIELD_OUT={a:"outAdc",s:"outSen",p:"outPwm",e:"outEnc",c:"outCom",k:"outEst",w:"outPow"};
+function markInvalid(id,bad){var el=$(id);if(!el||!el.setAttribute||!el.removeAttribute)return;
+  if(bad){el.setAttribute("aria-invalid","true");
+    var out=id==="csvText"?"outCsv":FIELD_OUT[id.charAt(0)];
+    if(out)el.setAttribute("aria-describedby",out);}
+  else{el.removeAttribute("aria-invalid");el.removeAttribute("aria-describedby");}}
+function read(id,ar,en,min,max,opts){
+  opts=opts||{};FIELD_RULES[id]={min:min,max:max,opts:opts};
+  var s=normDigits($(id).value);
+  function bad(e){markInvalid(id,true);throw e;}
+  if(!NUMRE.test(s))bad(err("قيمة غير رقمية في «"+ar+"»: أدخل رقماً صالحاً.","Non-numeric value in “"+en+"”: enter a valid number."));
+  var v=Number(s);
+  if(!isFinite(v))bad(err("قيمة غير منتهية في «"+ar+"».","Non-finite value in “"+en+"”."));
+  if(opts.int&&Math.round(v)!==v)bad(err("«"+ar+"» يجب أن يكون عدداً صحيحاً.","“"+en+"” must be a whole number."));
+  if(opts.oneOf&&opts.oneOf.indexOf(v)<0)bad(err("«"+ar+"» يجب أن يكون واحداً من: "+opts.oneOf.join(" / ")+".","“"+en+"” must be one of: "+opts.oneOf.join(" / ")+"."));
+  var loBad=opts.exMin?(v<=min):(v<min),hiBad=opts.exMax?(v>=max):(v>max);
+  if(loBad||hiBad)bad(err("«"+ar+"» خارج المجال المسموح ("+(opts.exMin?"أكبر من ":"من ")+min+" إلى "+max+(opts.exMax?"، دون بلوغه":"")+") — القيمة: "+s,
+    "“"+en+"” is out of range ("+(opts.exMin?"> ":">= ")+min+" to "+(opts.exMax?"< ":"<= ")+max+") — value: "+s));
+  markInvalid(id,false);return v;
+}
+function fieldValid(id){ /* export validity from the same rules read() enforces (11) */
+  if(id==="cParity")return ["none","even","odd"].indexOf($("cParity").value)>=0;
+  if(id==="kMode")return ["const","ramp"].indexOf($("kMode").value)>=0;
+  if(id==="kSlope"&&$("kMode").value!=="ramp")return true; /* unused in constant mode */
+  var s=normDigits($(id).value);
+  if(!NUMRE.test(s)||!isFinite(Number(s)))return false;
+  var r=FIELD_RULES[id];if(!r)return true;
+  var v=Number(s);
+  if(r.opts.int&&Math.round(v)!==v)return false;
+  if(r.opts.oneOf&&r.opts.oneOf.indexOf(v)<0)return false;
+  if(r.opts.exMin?(v<=r.min):(v<r.min))return false;
+  if(r.opts.exMax?(v>=r.max):(v>r.max))return false;
+  return true;
+}
+function fin(obj){for(var k in obj){if(typeof obj[k]==="number"&&!isFinite(obj[k]))throw err("النتيجة غير منتهية — راجع المدخلات (قيم متطرفة/فيض مشتق).","Result is not finite — check inputs (extreme values/derived overflow).");}return obj;}
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
+function lines(id,arr){$(id).innerHTML=arr.map(function(r){
+  if(r.bad)return '<span style="color:var(--bad);font-weight:900">'+esc(r.bad)+'</span>';
+  if(r.warn)return '<span style="color:var(--warn);font-weight:800">'+esc(r.warn)+'</span>';
+  return esc(r[0])+' = <span class="num">'+esc(r[1])+'</span>'+(r[2]?' '+esc(r[2]):'');
+}).join("\n");}
+function showErr(id,e){$(id).innerHTML='<span class="err">⚠ '+esc(lang==="ar"?(e.ar||e.message):(e.en||e.message))+'</span>';}
+function warnAppend(id,msg){$(id).innerHTML+='\n<span style="color:var(--warn);font-weight:800">'+esc(msg)+'</span>';}
+function logEvent(ar,en){var e={t:new Date(),ar:ar,en:en};logEntries.push(e);
+  if(logEntries.length>50)logEntries.shift();
+  var el=$("eventLog"),d=document.createElement("div"); /* append only: live region reads just the new entry */
+  d.textContent=e.t.toLocaleTimeString("en-GB")+"  "+(lang==="ar"?e.ar:e.en);
+  el.appendChild(d);
+  while(el.children.length>50)el.removeChild(el.children[0]);
+  el.scrollTop=el.scrollHeight;}
+function renderLog(){var el=$("eventLog");el.setAttribute("aria-live","off");
+  el.innerHTML="";logEntries.forEach(function(e){var d=document.createElement("div");
+    d.textContent=e.t.toLocaleTimeString("en-GB")+"  "+(lang==="ar"?e.ar:e.en);el.appendChild(d);});
+  el.scrollTop=el.scrollHeight;
+  setTimeout(function(){el.setAttribute("aria-live","polite");},50);}
+
+/* ---------- 1) ADC / DAC / sampling ---------- */
+function calcAdc(){
+  var bits=read("aBits","عدد البتات N","Bits N",1,32,{int:1});
+  var vref=read("aVref","الجهد المرجعي Vref","Reference Vref",0,100,{exMin:1});
+  var vin=read("aVin","جهد الدخل Vin","Input Vin",-100,100,{});
+  var dac=read("aDac","كود DAC","DAC code",0,4294967295,{int:1});
+  var fs=read("aFs","تردد أخذ العيّنات fs","Sample rate fs",0,1e9,{exMin:1});
+  var finHz=read("aFin","تردد الإشارة fin","Signal fin",0,1e10,{});
+  var sinad=read("aSinad","SINAD المقاس","Measured SINAD",0,200,{});
+  var osr=read("aOsr","نسبة فرط أخذ العيّنات OSR","Oversampling ratio OSR",1,1e6,{});
+  var levels=Math.pow(2,bits),maxCode=levels-1;
+  if(dac>maxCode){markInvalid("aDac",true);throw err("كود DAC أكبر من أقصى كود لهذه الدقة ("+maxCode+").","DAC code exceeds the maximum code for this resolution ("+maxCode+").");}
+  var lsb=vref/levels;
+  var rawCode=Math.floor(vin/lsb);
+  var code=Math.max(0,Math.min(maxCode,rawCode));
+  var saturated=vin<0||vin>=vref;
+  var vq=code*lsb,qerr=vin-vq;
+  var snrIdeal=6.02*bits+1.76;
+  var enob=(sinad-1.76)/6.02;
+  var nyq=fs/2;
+  var r=finHz%fs,alias=Math.min(r,fs-r);
+  var osrGain=10*Math.log10(osr),osrBits=Math.log2(osr)/2;
+  var dacV=dac*lsb;
+  var res=fin({bits:bits,lsbMv:lsb*1000,code:code,maxCode:maxCode,vq:vq,qerrMv:qerr*1000,
+    snrIdeal:snrIdeal,enob:enob,nyquist:nyq,alias:alias,osrGain:osrGain,osrBits:osrBits,
+    dacV:dacV,saturated:saturated?1:0,vin:vin,vref:vref,fs:fs,finHz:finHz});
+  var arr=[
+    [L("حجم LSB = Vref/2^N","LSB size = Vref/2^N"),fmt(res.lsbMv,5),"mV"],
+    [L("كود ADC المثالي floor(Vin/LSB) مقصوص","Ideal ADC code floor(Vin/LSB), clipped"),String(code)," / "+fmt(maxCode,0)],
+    [L("جهد مُكمّى (بداية الدرجة)","Quantised voltage (step start)"),fmt(vq,6),"V"],
+    [L("خطأ تكمية Vin−Vq","Quantisation error Vin−Vq"),fmt(res.qerrMv,5),"mV"],
+    [L("خرج DAC من الكود","DAC output from code"),fmt(dacV,6),"V"],
+    [L("SNR تكمية مثالية 6.02N+1.76 (موسومة مثالية)","Ideal quantisation SNR 6.02N+1.76 (labelled ideal)"),fmt(snrIdeal,3),"dB"],
+    [L("ENOB من SINAD المدخل","ENOB from entered SINAD"),fmt(enob,3),L("بت","bits")],
+    [L("تردد Nyquist = fs/2","Nyquist frequency = fs/2"),fmt(nyq,2),"Hz"],
+    [L("تردد alias المطويّ","Folded alias frequency"),fmt(alias,3),"Hz"],
+    [L("كسب فرط أخذ عيّنات 10·log10(OSR) (موسوم)","Oversampling gain 10·log10(OSR) (labelled)"),fmt(osrGain,3),"dB (+"+fmt(osrBits,3)+" "+L("بت تقريباً","bits approx.")+")"]];
+  if(saturated)arr.push({warn:L("⚠ تشبع: Vin خارج [0, Vref) فالكود مقصوص عند الحد — القراءة لا تمثل الجهد الحقيقي.","⚠ Saturation: Vin is outside [0, Vref) so the code is clipped at the limit — it does not represent the true voltage.")});
+  if(finHz===nyq&&finHz>0)arr.push({warn:L("⚠ fin يساوي Nyquist بالضبط (fs/2): غموض طور/سعة — العيّنات قد تقع عند قمم الموجة أو أصفارها فلا تُستعاد السعة/الطور بثقة؛ يلزم fin < fs/2 عملياً مع مرشح anti-alias.","⚠ fin is exactly Nyquist (fs/2): phase/amplitude ambiguity — samples may land on peaks or zero crossings, so amplitude/phase cannot be recovered reliably; in practice fin < fs/2 with an anti-alias filter is required.")});
+  if(finHz>nyq)arr.push({warn:L("⚠ fin فوق Nyquist: الإشارة تُطوى (alias) إلى التردد المعروض ولا يمكن تمييزها عن إشارة حقيقية عنده بلا مرشح anti-alias.","⚠ fin is above Nyquist: it folds (aliases) to the shown frequency and is indistinguishable from a real signal there without an anti-alias filter.")});
+  if(enob>bits)arr.push({warn:L("⚠ ENOB المحسوب أكبر من N: SINAD المدخل غير متسق مع هذه الدقة الاسمية.","⚠ Computed ENOB exceeds N: the entered SINAD is inconsistent with this nominal resolution.")});
+  lines("outAdc",arr);return res;
+}
+
+/* ---------- 2) Sensors ---------- */
+function calcSen(){
+  var R0=read("sR0","مقاومة الثرمستور R0","Thermistor R0",0,1e9,{exMin:1});
+  var beta=read("sBeta","معامل Beta","Beta coefficient",0,20000,{exMin:1});
+  var T0=read("sT0","حرارة مرجعية T0","Reference T0",-100,300,{});
+  var T=read("sT","حرارة الثرمستور T","Thermistor temperature T",-100,300,{});
+  var Rmeas=read("sRmeas","مقاومة مقاسة R","Measured resistance R",0,1e12,{exMin:1});
+  var ptT=read("sPtT","حرارة Pt100","Pt100 temperature",-200,850,{});
+  var pct=read("sBridgePct","ΔR/R للجسر","Bridge ΔR/R",-50,50,{});
+  var vex=read("sVex","إثارة الجسر Vex","Bridge excitation Vex",0,100,{exMin:1});
+  var sens=read("sSens","حساسية خلية الحمل","Load-cell sensitivity",0,100,{exMin:1});
+  var cap=read("sCap","سعة خلية الحمل","Load-cell capacity",0,1e9,{exMin:1});
+  var load=read("sLoad","الحمل الحالي","Current load",-1e9,1e9,{});
+  var vexLc=read("sVexLc","إثارة خلية الحمل","Load-cell excitation",0,100,{exMin:1});
+  var Tk=T+273.15,T0k=T0+273.15;
+  if(Tk<=0||T0k<=0)throw err("الحرارة يجب أن تكون فوق الصفر المطلق.","Temperature must be above absolute zero.");
+  var Rth=R0*Math.exp(beta*(1/Tk-1/T0k));
+  var invT=1/T0k+(Math.log(Rmeas)-Math.log(R0))/beta; /* log difference: no Rmeas/R0 overflow */
+  if(!isFinite(invT)||invT<=0)throw err("المقاومة المقاسة تعطي حرارة غير فيزيائية بنموذج Beta — راجع R وBeta.","Measured resistance gives an unphysical temperature in the Beta model — check R and Beta.");
+  var TfromR=1/invT-273.15;
+  if(!isFinite(TfromR))throw err("حرارة Beta العكسية غير منتهية — راجع R وBeta.","Inverse-Beta temperature is not finite — check R and Beta.");
+  var A=3.9083e-3,B=-5.775e-7,C=-4.183e-12;
+  var ptR=100*(1+A*ptT+B*ptT*ptT+(ptT<0?C*(ptT-100)*Math.pow(ptT,3):0));
+  var x=pct/100;
+  if(4+2*x===0)throw err("ΔR/R يجعل مقام الجسر صفرياً.","ΔR/R makes the bridge denominator zero.");
+  var ratioExact=x/(4+2*x),ratioApprox=x/4;
+  var bridgeMv=ratioExact*vex*1000,bridgeApproxMv=ratioApprox*vex*1000;
+  var diffPct=ratioApprox!==0?(ratioExact-ratioApprox)/ratioApprox*100:0;
+  var lcFs=sens*vexLc,lcOut=lcFs*load/cap;
+  var res=fin({Rth:Rth,TfromR:TfromR,ptR:ptR,bridgeMv:bridgeMv,bridgeApproxMv:bridgeApproxMv,
+    bridgeDiffPct:diffPct,lcOut:lcOut,lcFs:lcFs,loadPct:load/cap*100});
+  var arr=[
+    [L("مقاومة ثرمستور عند T (Beta)","Thermistor resistance at T (Beta)"),fmt(Rth,2),"Ω"],
+    [L("حرارة من المقاومة المقاسة (عكسي Beta)","Temperature from measured R (inverse Beta)"),fmt(TfromR,3),"°C"],
+    [L("مقاومة Pt100 (Callendar–Van Dusen)","Pt100 resistance (Callendar–Van Dusen)"),fmt(ptR,4),"Ω"],
+    [L("خرج ربع جسر دقيق","Quarter-bridge output (exact)"),fmt(bridgeMv,5),"mV"],
+    [L("تقريب خطي (ΔR/R)/4","Linear approximation (ΔR/R)/4"),fmt(bridgeApproxMv,5),"mV ("+L("فرق","diff.")+" "+fmt(diffPct,4)+"%)"],
+    [L("خرج خلية حمل عند الحمل","Load-cell output at load"),fmt(lcOut,5),"mV"],
+    [L("خرج كامل المدى لخلية الحمل","Load-cell full-scale output"),fmt(lcFs,4),"mV ("+fmt(res.loadPct,2)+"% "+L("من السعة","of capacity")+")"]];
+  if(TfromR<-100||TfromR>300)arr.push({warn:L("⚠ حرارة Beta العكسية خارج −100..300°C: استقراء بعيد عن مجال النموذج/الحقول — لا تعتمدها كقياس.","⚠ Inverse-Beta temperature is outside −100..300 °C: far extrapolation beyond the model/field range — do not rely on it as a measurement.")});
+  if(Math.abs(load)>cap)arr.push({warn:L("⚠ الحمل خارج سعة خلية الحمل المدخلة — خرج خطي مستقرأ، لا تستخدمه كقياس صالح.","⚠ Load exceeds the entered load-cell capacity — linearly extrapolated output, not a valid measurement.")});
+  lines("outSen",arr);return res;
+}
+
+/* ---------- 3) PWM & DC motor ---------- */
+function calcPwm(){
+  var V=read("pV","جهد الناقل V","Bus voltage V",0,1000,{exMin:1});
+  var dutyPct=read("pDuty","دورة العمل","Duty cycle",0,100,{});
+  var f=read("pF","تردد PWM","PWM frequency",1,1e7,{}); /* documented practical range 1 Hz..10 MHz */
+  var LmH=read("pL","محاثة المحرك L","Motor inductance L",0.001,1e6,{}); /* documented practical minimum 0.001 mH = 1 µH */
+  var deadNs=read("pDead","زمن ميت dead-time","Dead time",0,1e7,{});
+  var tr=read("pTr","زمن صعود tr","Rise time tr",0,1e7,{});
+  var tf=read("pTf","زمن هبوط tf","Fall time tf",0,1e7,{});
+  var I=read("pI","تيار الحمل I","Load current I",0,10000,{});
+  var kv=read("pKv","ثابت سرعة Kv","Speed constant Kv",0,1e6,{exMin:1});
+  var D=dutyPct/100,Lh=LmH/1000;
+  if(2*deadNs*1e-9*f>=1){markInvalid("pDead",true);
+    throw err("الزمن الميت 2·td يبلغ دورة PWM أو يتجاوزها — نموذج نصف الجسر ينهار (لا زمن توصيل فعلي). قلّل td أو f.","Dead time 2·td reaches or exceeds the PWM period — the half-bridge model collapses (no real conduction time). Reduce td or f.");}
+  if((tr+tf)*1e-9*f>=1){markInvalid("pTr",true);markInvalid("pTf",true);
+    throw err("tr+tf يبلغ دورة PWM أو يتجاوزها — المفتاح لا يكمل انتقالاً واحداً في الدورة، فالنموذج ينهار. قلّل tr/tf أو f.","tr+tf reaches or exceeds the PWM period — the switch never completes one transition per period, so the model collapses. Reduce tr/tf or f.");}
+  var vavg=V*D;
+  var ripple=V*D*(1-D)/(Lh*f);
+  var periodUs=1e6/f,onUs=periodUs*D;
+  var deadFrac=2*deadNs*1e-9*f;
+  var psw=(D===0||D===1)?0:0.5*V*I*(tr+tf)*1e-9*f; /* no transitions at D=0/100% */
+  var rpm=kv*vavg;
+  var res=fin({vavg:vavg,ripple:ripple,periodUs:periodUs,onUs:onUs,deadPct:deadFrac*100,
+    psw:psw,rpm:rpm,dutyPct:dutyPct,f:f,V:V});
+  var arr=[
+    [L("جهد متوسط Vavg=D·V","Average voltage Vavg=D·V"),fmt(vavg,4),"V"],
+    [L("دورة PWM / زمن تشغيل","PWM period / on-time"),fmt(periodUs,3),"µs / "+fmt(onUs,3)+" µs"],
+    [L("تموّج تيار ΔI=V·D(1−D)/(L·f) (نموذج مثالي موسوم)","Current ripple ΔI=V·D(1−D)/(L·f) (labelled ideal model)"),fmt(ripple,5),"A"],
+    [L("زمن ميت كنسبة من الدورة (2·td·f، انتقالان/نصف جسر)","Dead time as share of period (2·td·f, two transitions/half-bridge)"),fmt(res.deadPct,4),"%"],
+    [L("خسائر تبديل تقريبية P≈½·V·I·(tr+tf)·f (موسومة)","Approx. switching loss P≈½·V·I·(tr+tf)·f (labelled)"),fmt(psw,5),"W"],
+    [L("سرعة محرك تقريبية Kv·Vavg (بلا حمل، موسومة)","Approx. motor speed Kv·Vavg (no load, labelled)"),fmt(rpm,2),"rpm"]];
+  if(D===0||D===1)arr.push({warn:L("ℹ D=0% أو 100%: لا انتقالات تبديل، فخسائر التبديل مُصفّرة هنا (لو استمر البوّاب بالتبديل فعلياً لوجب حسابها).","ℹ D=0% or 100%: no switching transitions, so switching loss is zeroed here (if the gate kept toggling in reality it would have to be counted).")});
+  if(I===0&&ripple>0)arr.push({warn:L("⚠ التيار المتوسط صفر مع تموّج موجب: تيار متقطع حتماً حول الصفر، ونموذج التموّج المثالي لا يصف التشغيل الفعلي.","⚠ Zero average current with positive ripple: discontinuous conduction around zero is certain and the ideal ripple model does not describe real operation.")});
+  if(deadFrac>=0.1)arr.push({warn:L("⚠ الزمن الميت ≥10% من الدورة: تشويه جهد كبير في أي محرك حقيقي — راجع td وf.","⚠ Dead time is ≥10% of the period: large voltage distortion in any real drive — check td and f.")});
+  if(ripple>2*I&&I>0)arr.push({warn:L("⚠ التموّج أكبر من ضعف التيار المتوسط: تيار متقطع محتمل، ونموذج التموّج المثالي يفقد دقته.","⚠ Ripple exceeds twice the average current: discontinuous conduction is likely and the ideal ripple model loses accuracy.")});
+  lines("outPwm",arr);return res;
+}
+
+/* ---------- 4) Encoder & motion ---------- */
+function calcEnc(){
+  var ppr=read("ePpr","نبضات الإنكودر PPR","Encoder PPR",1,1e7,{int:1});
+  var counts=read("eCounts","عدّات مقاسة","Measured counts",-1e12,1e12,{int:1});
+  var gate=read("eGate","بوابة زمنية","Gate time",0,1e6,{exMin:1});
+  var steps=read("eSteps","خطوات كاملة/دورة","Full steps/rev",1,1e6,{int:1});
+  var micro=read("eMicro","تقسيم microstep","Microstep division",1,1024,{int:1});
+  var lead=read("eLead","تقدم لولبي","Screw lead",0,1e6,{exMin:1});
+  var rate=read("eRate","معدل خطوات","Step rate",0,1e9,{});
+  var cpr=4*ppr;
+  var revs=counts/cpr;
+  var rpm=revs/gate*60;
+  var angRes=360/cpr;
+  var totalSteps=steps*micro;
+  var linRes=lead/totalSteps;
+  var linSpeed=rate/totalSteps*lead;
+  var stepRpm=rate/totalSteps*60;
+  var res=fin({cpr:cpr,rpm:rpm,angRes:angRes,totalSteps:totalSteps,linRes:linRes,
+    linSpeed:linSpeed,stepRpm:stepRpm,revs:revs});
+  lines("outEnc",[
+    [L("عدّات/دورة (quadrature ×4)","Counts/rev (quadrature ×4)"),fmt(cpr,0),""],
+    [L("دورات من العدّات","Revolutions from counts"),fmt(revs,5),"rev"],
+    [L("سرعة من عدّات/بوابة","Speed from counts/gate"),fmt(rpm,3),"rpm"],
+    [L("دقة زاوية","Angular resolution"),fmt(angRes,6),"° ("+fmt(angRes*60,4)+" arcmin)"],
+    [L("خطوات/دورة مع microstep","Steps/rev with microstepping"),fmt(totalSteps,0),""],
+    [L("دقة خطية (تقدم/خطوات)","Linear resolution (lead/steps)"),fmt(linRes,6),"mm ("+fmt(linRes*1000,3)+" µm)"],
+    [L("سرعة خطية عند معدل الخطوات","Linear speed at step rate"),fmt(linSpeed,4),"mm/s ("+fmt(stepRpm,3)+" rpm)"]]);
+  return res;
+}
+
+/* ---------- 5) Communications ---------- */
+function calcCom(){
+  var baud=read("cBaud","معدل UART baud","UART baud rate",0,1e9,{exMin:1});
+  var dataBits=read("cData","بتات بيانات UART","UART data bits",5,9,{int:1});
+  var parity=$("cParity").value==="none"?0:1;
+  var stop=read("cStop","بتات توقف UART","UART stop bits",1,2,{oneOf:[1,1.5,2]});
+  var i2cF=read("cI2cF","تردد I2C","I2C frequency",0,1e9,{exMin:1});
+  var i2cBytes=read("cI2cBytes","بايتات I2C (شاملة العنوان)","I2C bytes (incl. address)",1,100000,{int:1});
+  var spiF=read("cSpiF","تردد SPI","SPI frequency",0,1e10,{exMin:1});
+  var spiBytes=read("cSpiBytes","بايتات SPI","SPI bytes",1,1000000,{int:1});
+  var canRate=read("cCanRate","معدل CAN","CAN bit rate",0,1e9,{exMin:1});
+  var canBytes=read("cCanBytes","بايتات بيانات CAN","CAN data bytes",0,8,{int:1});
+  var canFps=read("cCanFps","إطارات CAN/ثانية","CAN frames/second",0,1e7,{});
+  var frameBits=1+dataBits+parity+stop;
+  var uartTimeMs=frameBits/baud*1000;
+  var uartFrames=baud/frameBits;
+  var uartBps=uartFrames*dataBits/8; /* byte-equivalent/s; equals bytes/s only at 8 data bits */
+  var uartEff=dataBits/frameBits*100;
+  var i2cBits=9*i2cBytes+2;
+  var i2cTimeMs=i2cBits/i2cF*1000;
+  var spiTimeMs=8*spiBytes/spiF*1000;
+  var canBits=47+8*canBytes;
+  var canTimeMs=canBits/canRate*1000;
+  var canLoad=canFps*canBits/canRate*100;
+  var res=fin({frameBits:frameBits,uartTimeMs:uartTimeMs,uartFrames:uartFrames,uartBps:uartBps,dataBits:dataBits,uartEff:uartEff,
+    i2cBits:i2cBits,i2cTimeMs:i2cTimeMs,spiTimeMs:spiTimeMs,canBits:canBits,canTimeMs:canTimeMs,canLoad:canLoad});
+  var arr=[
+    [L("بتات إطار UART (بدء+بيانات+تكافؤ+توقف)","UART frame bits (start+data+parity+stop)"),fmt(frameBits,2),"bits"],
+    [L("زمن إطار UART","UART frame time"),fmt(uartTimeMs,5),"ms"],
+    [L("إنتاجية UART (إطارات)","UART throughput (frames)"),fmt(uartFrames,2),L("إطار/ث","frames/s")],
+    [L("مكافئ بايت UART = إطارات×بتات البيانات/8 (بايت/ث فقط عند 8 بتات)","UART byte-equivalent = frames×dataBits/8 (bytes/s only at 8 data bits)"),fmt(uartBps,2),L("مكافئ بايت/ث","byte-equivalent/s")],
+    [L("كفاءة UART (بيانات/إطار)","UART efficiency (data/frame)"),fmt(uartEff,2),"%"],
+    [L("زمن معاملة I2C تقريبي (9 بت/بايت مع ACK + START/STOP، موسوم)","Approx. I2C transaction time (9 bits/byte with ACK + START/STOP, labelled)"),fmt(i2cTimeMs,5),"ms ("+fmt(i2cBits,0)+" bits)"],
+    [L("زمن نقل SPI مثالي موسوم (بلا CS setup/hold أو فواصل)","SPI transfer time, labelled ideal (no CS setup/hold or gaps)"),fmt(spiTimeMs,5),"ms"],
+    [L("بتات إطار CAN قياسي 11-bit تقريبية 47+8n شاملة IFS قبل stuffing (موسومة؛ الممتد 29-bit أكبر)","Approx. standard 11-bit CAN frame bits 47+8n incl. IFS before stuffing (labelled; extended 29-bit is larger)"),fmt(canBits,0),"bits"],
+    [L("زمن إطار CAN","CAN frame time"),fmt(canTimeMs,5),"ms"],
+    [L("حمل ناقل CAN","CAN bus load"),fmt(canLoad,3),"%"]];
+  if(canLoad>100)arr.push({bad:L("⛔ حمل CAN فوق 100%: طلب فوق سعة الناقل — مستحيل التحقق فيزيائياً، والطابور/التأخير ينمو بلا حد (وstuffing يزيد الطلب فعلياً). قلّل الإطارات/ث أو ارفع معدل الناقل.","⛔ CAN load above 100%: demand exceeds bus capacity — physically impossible to sustain; queues/latency grow without bound (stuffing adds further demand). Reduce frames/s or raise the bus rate.")});
+  else if(canLoad>70)arr.push({warn:L("⚠ حمل CAN فوق 70%: ازدحام/تأخير تحكيم محتمل في شبكة حقيقية (وstuffing يزيد الحمل فعلياً).","⚠ CAN load above 70%: arbitration delay/congestion likely on a real bus (stuffing adds further load).")});
+  lines("outCom",arr);return res;
+}
+
+/* ---------- 6) Kalman & complementary ---------- */
+function calcEst(){
+  var Q=read("kQ","ضوضاء عملية Q","Process noise Q",0,1e12,{});
+  var R=read("kR","ضوضاء قياس R","Measurement noise R",0,1e12,{exMin:1});
+  var x=read("kX0","تقدير ابتدائي x0","Initial estimate x0",-1e12,1e12,{});
+  var P=read("kP0","تباين ابتدائي P0","Initial covariance P0",0,1e12,{});
+  var z=read("kZ","قياس ثابت/ابتدائي z","Constant/initial measurement z",-1e12,1e12,{});
+  var mode0=$("kMode").value;
+  var slope=mode0==="ramp"?read("kSlope","ميل المنحدر/خطوة","Ramp slope/step",-1e9,1e9,{}):0;
+  if(mode0!=="ramp")markInvalid("kSlope",false); /* not validated in constant mode */
+  var N=read("kN","عدد خطوات كالمان","Kalman steps",1,10000,{int:1});
+  var alpha=read("kAlpha","معامل مكمّل alpha","Complementary alpha",0,1,{});
+  var gyro=read("kGyro","معدل جيرو","Gyro rate",-1e6,1e6,{});
+  var dt=read("kDt","فترة عيّنة dt","Sample period dt",0,100,{exMin:1});
+  var accel=read("kAccel","زاوية مسرّع","Accelerometer angle",-360,360,{});
+  var prev=read("kPrev","زاوية سابقة","Previous angle",-360,360,{});
+  var mode=$("kMode").value,P0in=P;
+  var series=[{k:0,x:x,z:mode==="ramp"?z:z}],K=0;
+  for(var i=1;i<=N;i++){
+    var zk=mode==="ramp"?z+slope*i:z;
+    P=P+Q;
+    K=P/(P+R);
+    x=x+K*(zk-x);
+    P=(1-K)*P;
+    if(!isFinite(x)||!isFinite(P)||!isFinite(K))
+      throw err("تكرار كالمان فاض عددياً — قلّل Q/P0 أو عدد الخطوات.","Kalman iteration overflowed numerically — reduce Q/P0 or steps.");
+    if(i<=200||i%Math.ceil(N/200)===0||i===N)series.push({k:i,x:x,z:zk});
+  }
+  kalmanSeries=series;
+  var comp=alpha*(prev+gyro*dt)+(1-alpha)*accel;
+  var res=fin({kalmanX:x,kalmanK:K,kalmanP:P,compAngle:comp,steps:N});
+  var estArr=[
+    [L("تقدير كالمان أخير","Final Kalman estimate"),fmt(x,6),""],
+    [L("كسب كالمان أخير K","Final Kalman gain K"),fmt(K,6),""],
+    [L("تباين أخير P","Final covariance P"),fmt(P,8),""],
+    [L("خطوات منفذة","Steps executed"),String(N),""],
+    [L("زاوية مرشح مكمّل","Complementary-filter angle"),fmt(comp,5),"°"]];
+  if(Q===0&&P0in===0)estArr.push({warn:L("⚠ Q=0 وP0=0: كسب كالمان صفر دائماً فالتقدير مقفل عند x0 ولا يتعلم من القياس أبداً.","⚠ Q=0 and P0=0: Kalman gain stays zero, so the estimate is locked at x0 and never learns from measurements.")});
+  if(dt>1)estArr.push({warn:L("⚠ dt أكبر من ثانية: خطوة المرشح المكمّل الواحدة خشنة جداً لتكامل الجيرو — النتيجة تقريبية بشدة.","⚠ dt over one second: a single complementary-filter step is far too coarse for gyro integration — the result is very approximate.")});
+  lines("outEst",estArr);
+  return res;
+}
+
+/* ---------- 7) Embedded power ---------- */
+function calcPow(){
+  var vin=read("wVin","جهد دخل","Input voltage",0,1000,{exMin:1});
+  var vout=read("wVout","جهد خرج","Output voltage",0,1000,{exMin:1});
+  var iout=read("wIout","تيار خرج","Output current",0,10000,{});
+  var buckEffPct=read("wBuckEff","كفاءة buck المدخلة","Entered buck efficiency",0,100,{exMin:1});
+  var sleepUa=read("wSleepUa","تيار نوم","Sleep current",0,1e9,{});
+  var activeMa=read("wActiveMa","تيار نشاط","Active current",0,1e7,{});
+  var dutyPct=read("wDutyPct","دورة نشاط","Active duty cycle",0,100,{});
+  var batt=read("wBatt","سعة بطارية","Battery capacity",0,1e9,{exMin:1});
+  var derate=read("wDerate","عامل خفض سعة (موسوم)","Capacity derating factor (labelled)",0,1,{exMin:1});
+  var holdI=read("wHoldI","تيار holdup","Holdup current",0,10000,{});
+  var holdMs=read("wHoldMs","زمن holdup","Holdup time",0,1e9,{});
+  var holdDv=read("wHoldDv","هبوط جهد مسموح ΔV","Allowed droop ΔV",0,1000,{exMin:1});
+  if(vout>=vin){markInvalid("wVout",true);throw err("للمنظم الخطي/buck يلزم Vout < Vin في هذا النموذج.","Linear/buck model requires Vout < Vin.");}
+  var linEff=vout/vin*100;
+  var linHeat=(vin-vout)*iout;
+  var pout=vout*iout;
+  var buckPin=pout/(buckEffPct/100);
+  var buckIin=buckPin/vin;
+  var duty=dutyPct/100;
+  var avgMa=activeMa*duty+(sleepUa/1000)*(1-duty);
+  if(avgMa<=0)throw err("متوسط التيار صفر — عمر البطارية غير معرّف.","Average current is zero — battery life is undefined.");
+  var lifeH=batt*derate/avgMa;
+  var holdF=holdI*(holdMs/1000)/holdDv;
+  var res=fin({linEff:linEff,linHeat:linHeat,pout:pout,buckPin:buckPin,buckIin:buckIin,
+    avgMa:avgMa,lifeH:lifeH,lifeDays:lifeH/24,holdUf:holdF*1e6});
+  lines("outPow",[
+    [L("كفاءة منظم خطي Vout/Vin","Linear-regulator efficiency Vout/Vin"),fmt(linEff,3),"%"],
+    [L("حرارة منظم خطي (Vin−Vout)·Iout","Linear-regulator heat (Vin−Vout)·Iout"),fmt(linHeat,5),"W"],
+    [L("قدرة خرج","Output power"),fmt(pout,5),"W"],
+    [L("قدرة دخل buck بالكفاءة المدخلة","Buck input power at entered efficiency"),fmt(buckPin,5),"W"],
+    [L("تيار دخل buck","Buck input current"),fmt(buckIin,5),"A"],
+    [L("متوسط تيار نوم/نشاط","Average sleep/active current"),fmt(avgMa,6),"mA"],
+    [L("عمر بطارية (مع عامل خفض موسوم)","Battery life (with labelled derating)"),fmt(lifeH,2),"h ("+fmt(res.lifeDays,3)+" "+L("يوم","days")+")"],
+    [L("مكثف holdup C=I·Δt/ΔV","Holdup capacitor C=I·Δt/ΔV"),fmt(res.holdUf,3),"µF"]]);
+  return res;
+}
+
+/* ---------- 8) Strict sensor CSV ---------- */
+function parseCsv(text){
+  var s=text.replace(/^\uFEFF/,"");
+  if(s.indexOf('"')>=0)throw err("CSV: علامات الاقتباس غير مقبولة في هذه الصيغة الصارمة (اقتباس مشوّه/غير لازم).","CSV: quote characters are not accepted in this strict format (malformed/unneeded quoting).");
+  var rows=s.split(/\r\n|\n|\r/);
+  if(rows.length&&rows[rows.length-1]==="")rows.pop();
+  if(rows.length<6)throw err("CSV: يلزم ترويسة + 5 صفوف بيانات على الأقل.","CSV: header plus at least 5 data rows required.");
+  if(rows[0]!=="time_s,value")throw err("CSV: الترويسة يجب أن تكون بالضبط time_s,value (بلا مسافات أو أعمدة إضافية).","CSV: header must be exactly time_s,value (no spaces or extra columns).");
+  if(rows.length-1>500)throw err("CSV: الحد الأقصى 500 صف بيانات.","CSV: maximum 500 data rows.");
+  var pts=[],prevT=null;
+  for(var i=1;i<rows.length;i++){
+    var ln=i+1,row=rows[i];
+    if(row==="")throw err("CSV: صف فارغ في السطر "+ln+".","CSV: empty row at line "+ln+".");
+    var cells=row.split(",");
+    if(cells.length!==2)throw err("CSV: السطر "+ln+" يجب أن يحوي قيمتين بالضبط مفصولتين بفاصلة.","CSV: line "+ln+" must contain exactly two comma-separated values.");
+    for(var j=0;j<2;j++){
+      if(cells[j]!==cells[j].trim()||!NUMRE.test(cells[j]))
+        throw err("CSV: قيمة غير صالحة في السطر "+ln+" («"+cells[j]+"») — أرقام فقط بلا مسافات/نص/NaN.","CSV: invalid value at line "+ln+" (“"+cells[j]+"”) — numbers only, no spaces/text/NaN.");
+    }
+    var t=Number(cells[0]),v=Number(cells[1]);
+    if(!isFinite(t)||!isFinite(v)||Math.abs(t)>1e9||Math.abs(v)>1e12)
+      throw err("CSV: قيم السطر "+ln+" غير منتهية أو خارج المجال (|time|≤10⁹، |value|≤10¹²).","CSV: line "+ln+" values are non-finite or out of range (|time|≤10⁹, |value|≤10¹²).");
+    if(prevT!==null&&!(t>prevT))
+      throw err("CSV: الزمن يجب أن يتزايد بصرامة — السطر "+ln+" لا يتجاوز سابقه.","CSV: time must strictly increase — line "+ln+" does not exceed the previous.");
+    prevT=t;pts.push({t:t,v:v});
+  }
+  return pts;
+}
+function calcCsv(){
+  var pts=parseCsv($("csvText").value);
+  var n=pts.length,i;
+  var mt=0,mv=0;
+  pts.forEach(function(p){mt+=p.t;mv+=p.v;});mt/=n;mv/=n;
+  var minV=Infinity,maxV=-Infinity,tScale=0,vScale=0;
+  pts.forEach(function(p){if(p.v<minV)minV=p.v;if(p.v>maxV)maxV=p.v;
+    tScale=Math.max(tScale,Math.abs(p.t-mt));vScale=Math.max(vScale,Math.abs(p.v-mv));});
+  if(tScale===0)throw err("CSV: لا تباين في الزمن.","CSV: no variation in time.");
+  /* Normalise by scale before squaring: tiny (1e-200) or huge values/times
+     neither underflow to 0 nor overflow in the regression sums. */
+  var sxx=0,sxy=0,sst=0;
+  pts.forEach(function(p){var u=(p.t-mt)/tScale,w=vScale>0?(p.v-mv)/vScale:0;
+    sxx+=u*u;sxy+=u*w;sst+=w*w;});
+  var slopeN=sxy/sxx; /* in scaled units */
+  var slope=vScale>0?slopeN*(vScale/tScale):0;
+  if(!isFinite(slope))throw err("CSV: ميل الانحدار غير منتهٍ — مدى الزمن متناهي الصغر نسبة إلى مدى القيم.","CSV: regression slope is not finite — time span is vanishingly small relative to value span.");
+  var intercept=mv-slope*mt;
+  var ssr=0; /* scaled residual sum of squares */
+  pts.forEach(function(p){var u=(p.t-mt)/tScale,w=vScale>0?(p.v-mv)/vScale:0;
+    var rw=w-slopeN*u;ssr+=rw*rw;
+    p.pred=mv+vScale*(slopeN*u);p.resid=vScale*rw;});
+  var sampleStd=vScale*Math.sqrt(sst/(n-1));
+  var r2=vScale>0?1-ssr/sst:null; /* undefined for constant values, never faked as 0 */
+  var rmse=vScale*Math.sqrt(ssr/n);
+  var noiseStd=vScale*Math.sqrt(ssr/(n-2));
+  csvPoints=pts;
+  var res=fin({rows:n,mean:mv,std:sampleStd,min:minV,max:maxV,slope:slope,intercept:intercept,
+    r2:r2,rmse:rmse,noiseStd:noiseStd});
+  lines("outCsv",[
+    [L("صفوف","Rows"),String(n),""],
+    [L("متوسط القيمة","Value mean"),fmt(mv,6),""],
+    [L("انحراف معياري عيّني (n−1)","Sample standard deviation (n−1)"),fmt(sampleStd,6),""],
+    [L("أدنى / أعلى","Min / max"),fmt(minV,6)," / "+fmt(maxV,6)],
+    [L("انجراف خطي (ميل انحدار)","Linear drift (regression slope)"),fmt(slope,8),L("وحدة/ثانية","units/s")],
+    [L("تقاطع الانحدار","Regression intercept"),fmt(intercept,6),""],
+    ["R²",r2===null?L("— (غير معرّفة: قيم ثابتة)","— (undefined: constant values)"):fmt(r2,6),""],
+    ["RMSE",fmt(rmse,6),""],
+    [L("ضوضاء = انحراف بقايا (درجات حرية n−2)","Noise = residual std (n−2 dof)"),fmt(noiseStd,6),""]]);
+  var th='<tr><th scope="col">time_s</th><th scope="col">value</th><th scope="col">'+L("متوقع","predicted")+'</th><th scope="col">'+L("باقي","residual")+"</th></tr>";
+  $("csvTable").innerHTML=th+pts.map(function(p){
+    return "<tr><td>"+fmt(p.t,6)+"</td><td>"+fmt(p.v,6)+"</td><td>"+fmt(p.pred,6)+"</td><td>"+fmt(p.resid,6)+"</td></tr>";}).join("");
+  $("csvSource").textContent=csvSource==="synthetic"
+    ?L("مصدر البيانات: عيّنة اصطناعية موسومة (ليست قياسات حقيقية).","Data source: labelled synthetic sample (not real measurements).")
+    :L("مصدر البيانات: بيانات أدخلتها/رفعتها أنت (تبقى على جهازك).","Data source: data you entered/uploaded (stays on your device).");
+  return res;
+}
+
+/* ---------- Dashboard ---------- */
+var KPI_DEFS=[
+ ["adc","lsbMv",5,"mV","حجم LSB","LSB size"],
+ ["adc","code",0,"","كود ADC","ADC code"],
+ ["adc","snrIdeal",2,"dB","SNR مثالية (موسومة)","Ideal SNR (labelled)"],
+ ["adc","alias",2,"Hz","تردد alias","Alias frequency"],
+ ["sen","Rth",1,"Ω","مقاومة ثرمستور","Thermistor R"],
+ ["sen","ptR",3,"Ω","مقاومة Pt100","Pt100 R"],
+ ["sen","bridgeMv",4,"mV","خرج ربع جسر","Quarter-bridge out"],
+ ["pwm","vavg",3,"V","جهد PWM متوسط","PWM average V"],
+ ["pwm","ripple",4,"A","تموّج تيار (مثالي)","Current ripple (ideal)"],
+ ["enc","rpm",2,"rpm","سرعة إنكودر","Encoder speed"],
+ ["com","uartBps",1,"B/s","إنتاجية UART (مكافئ بايت)","UART throughput (byte-equiv.)"],
+ ["com","canLoad",2,"%","حمل ناقل CAN (تقريبي)","CAN bus load (approx.)"],
+ ["est","kalmanX",4,"","تقدير كالمان","Kalman estimate"],
+ ["pow","lifeH",1,"h","عمر بطارية (مخفّضة)","Battery life (derated)"]];
+function renderKpis(){
+  $("kpis").innerHTML=KPI_DEFS.map(function(d){
+    var sec=state[d[0]],val=(sec&&sec[d[1]]!==null&&sec[d[1]]!==undefined)?fmt(sec[d[1]],d[2]):"—";
+    return '<div class="kpi"><div class="lab">'+(lang==="ar"?d[4]:d[5])+'</div><div class="val">'+val+'</div><div class="unit">'+d[3]+'</div></div>';
+  }).join("");
+}
+var SECTIONS=[["adc",calcAdc,"outAdc"],["sen",calcSen,"outSen"],["pwm",calcPwm,"outPwm"],
+ ["enc",calcEnc,"outEnc"],["com",calcCom,"outCom"],["est",calcEst,"outEst"],
+ ["pow",calcPow,"outPow"],["csv",calcCsv,"outCsv"]];
+var errAlertTimer=null,errAlertLast="";
+function announceErrors(){
+  var msgs=SECTIONS.filter(function(s){return stateErrors[s[0]];})
+    .map(function(s){var e=stateErrors[s[0]];return lang==="ar"?(e.ar||e.message):(e.en||e.message);});
+  var txt=msgs.join(" ");
+  if(txt===errAlertLast)return;errAlertLast=txt;
+  if(errAlertTimer)clearTimeout(errAlertTimer);
+  errAlertTimer=setTimeout(function(){$("errAlert").textContent=txt;},600); /* debounced, polite */
+}
+function fitScrollPad(){var nav=document.querySelector?document.querySelector("nav"):null;
+  if(nav)document.documentElement.style.scrollPaddingTop=(nav.offsetHeight+14)+"px";}
+function updateChartAria(){
+  function set(id,ar,en){var cv=$(id);if(cv)cv.setAttribute("aria-label",lang==="ar"?ar:en);}
+  set("chAdc",
+    "رسم تكمية ADC حول جهد الدخل"+(state.adc?": Vin="+fmt(state.adc.vin,4)+" V، كود="+state.adc.code+"، alias="+fmt(state.adc.alias,2)+" Hz":" — لا بيانات صالحة"),
+    "ADC quantisation around input voltage chart"+(state.adc?": Vin="+fmt(state.adc.vin,4)+" V, code="+state.adc.code+", alias="+fmt(state.adc.alias,2)+" Hz":" — no valid data"));
+  set("chKalman",
+    "رسم تقارب تقدير كالمان"+(state.est?": التقدير="+fmt(state.est.kalmanX,4)+"، K="+fmt(state.est.kalmanK,4):" — لا بيانات صالحة"),
+    "Kalman estimate convergence chart"+(state.est?": estimate="+fmt(state.est.kalmanX,4)+", K="+fmt(state.est.kalmanK,4):" — no valid data"));
+  set("chPwm",
+    "رسم موجة PWM والجهد المتوسط"+(state.pwm?": D="+fmt(state.pwm.dutyPct,1)+"%، Vavg="+fmt(state.pwm.vavg,3)+" V، ΔI مثالي="+fmt(state.pwm.ripple,4)+" A":" — لا بيانات صالحة"),
+    "PWM waveform and average voltage chart"+(state.pwm?": D="+fmt(state.pwm.dutyPct,1)+"%, Vavg="+fmt(state.pwm.vavg,3)+" V, ideal ΔI="+fmt(state.pwm.ripple,4)+" A":" — no valid data"));
+  set("chCsv",
+    "رسم بيانات سجل الحساس وخط الانحدار"+(state.csv?": انجراف="+fmt(state.csv.slope,6)+"/s، R²="+(state.csv.r2===null?"غير معرّفة (قيم ثابتة)":fmt(state.csv.r2,5)):" — لا بيانات صالحة"),
+    "Sensor-log data and regression line chart"+(state.csv?": drift="+fmt(state.csv.slope,6)+"/s, R²="+(state.csv.r2===null?"undefined (constant values)":fmt(state.csv.r2,5)):" — no valid data"));
+}
+function update(){
+  /* Clear every stale invalid mark first; only fields that fail in THIS
+     update get re-marked (a section that throws early never re-reads its
+     later fields, so their old marks would otherwise linger). */
+  document.querySelectorAll("input,select,textarea").forEach(function(el){
+    el.removeAttribute("aria-invalid");el.removeAttribute("aria-describedby");});
+  SECTIONS.forEach(function(s){
+    try{state[s[0]]=s[1]();delete stateErrors[s[0]];}
+    catch(e){state[s[0]]=null;stateErrors[s[0]]=e;showErr(s[2],e);
+      if(s[0]==="est")kalmanSeries=[];
+      if(s[0]==="csv"){markInvalid("csvText",true);$("csvTable").innerHTML="";csvPoints=[];
+        $("csvSource").textContent=csvSource==="synthetic"
+          ?L("مصدر البيانات: عيّنة اصطناعية موسومة.","Data source: labelled synthetic sample.")
+          :L("مصدر البيانات: بياناتك أنت.","Data source: your data.");}}
+  });
+  renderKpis();updateChartAria();announceErrors();drawCharts(performance.now());
+}
+
+/* ---------- Charts ---------- */
+var reduced=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+function ctx2d(cv){var dpr=Math.min(window.devicePixelRatio||1,2);
+  var w=cv.clientWidth||300,h=cv.clientHeight||260;
+  var bw=Math.round(w*dpr),bh=Math.round(h*dpr);
+  if(cv.width!==bw||cv.height!==bh){cv.width=bw;cv.height=bh;}
+  var c=cv.getContext("2d");c.setTransform(dpr,0,0,dpr,0,0);return{c:c,w:w,h:h};}
+function fitText(c,text,x,y,maxW,align,size){
+  size=size||12;c.textAlign=align||"left";
+  function mw(t){var m=c.measureText?c.measureText(t):null;
+    return m&&typeof m.width==="number"?m.width:t.length*size*0.6;}
+  while(size>9){c.font=size+"px sans-serif";
+    if(mw(text)<=maxW)break;size-=1;}
+  c.font=size+"px sans-serif";
+  var chopped=false;
+  while(text.length>1&&mw(text)>maxW){text=text.slice(0,-1);chopped=true;}
+  if(chopped){while(text.length>1&&mw(text+"…")>maxW)text=text.slice(0,-1);
+    text=text+"…";} /* explicit ellipsis: a cut label never reads as a smaller number */
+  c.fillText(text,x,y);}
+function axes(c,w,h,title,titleMaxW){c.clearRect(0,0,w,h);
+  c.strokeStyle="rgba(56,225,255,.35)";c.lineWidth=1;
+  c.beginPath();c.moveTo(46,14);c.lineTo(46,h-48);c.lineTo(w-14,h-48);c.stroke();
+  c.fillStyle="#9fc3dd";fitText(c,title,50,24,titleMaxW||(w-64),"left",12);}
+function fmtAxis(x){ /* axis labels: compact scientific for large/small, never digit-chopped */
+  if(x===null||x===undefined||!isFinite(x))return "—";
+  if(x!==0&&(Math.abs(x)>=1e6||Math.abs(x)<0.01))
+    return x.toExponential(2).replace("e+","e");
+  return fmt(x,3);}
+function yLabels(c,w,h,hi,lo,unit){
+  c.fillStyle="#9fc3dd";
+  fitText(c,fmtAxis(hi)+(unit?" "+unit:""),42,36,44,"right",10);
+  fitText(c,fmtAxis(lo)+(unit?" "+unit:""),42,h-50,44,"right",10);}
+var chartVisible={};
+function chartOn(id){return chartVisible[id]!==false;}
+function noData(c,w,h){c.fillStyle="#ff7b7b";c.font="bold 14px sans-serif";c.textAlign="center";
+  c.fillText(L("لا بيانات صالحة — صحّح المدخلات","No valid data — fix inputs"),w/2,h/2);}
+function drawCharts(now){
+  var pulse=reduced?0:Math.sin(now/450)*1.6;
+  /* ADC quantisation staircase around Vin */
+  (function(){var cv=$("chAdc");if(!cv||!chartOn("chAdc"))return;var g=ctx2d(cv),c=g.c,w=g.w,h=g.h;
+    if(!state.adc){axes(c,w,h,L("تكمية ADC حول Vin (درجات LSB)","ADC quantisation around Vin (LSB steps)"));noData(c,w,h);return;}
+    var lsb=state.adc.lsbMv/1000,vin=state.adc.vin,vref=state.adc.vref;
+    var span=Math.min(vref,Math.max(8*lsb,vref/50)); /* never wider than the full range (small bits) */
+    var x0=Math.max(0,Math.min(vref-span,vin-span/2)),x1=Math.min(vref,x0+span);x0=x1-span;
+    var yMax=Math.min(vref,x1+lsb),yMin=Math.max(0,x0-lsb);
+    if(yMax<=yMin){yMax=yMin+lsb;}
+    var X=function(v){return 46+(v-x0)/(x1-x0)*(w-66);};
+    var Y=function(v){return 30+(yMax-v)/(yMax-yMin)*(h-84);};
+    var firstCode=Math.max(0,Math.floor(x0/lsb)),lastCode=Math.min(state.adc.maxCode,Math.ceil(x1/lsb));
+    /* Cap drawn steps at ~400: at 24/32 bits the true steps are far below one
+       pixel, so group them by stride (labelled below) instead of freezing. */
+    var stride=Math.max(1,Math.ceil((lastCode-firstCode+1)/400));
+    /* Short "×N" grouping label only, with its width reserved from the title
+       so the two never overlap or truncate each other at narrow widths;
+       "sub-pixel" goes on its own second line under it. */
+    var groupLabel=stride>1?"×"+stride:"";
+    c.font="11px sans-serif";
+    var reserve=groupLabel?((c.measureText?c.measureText(groupLabel).width:groupLabel.length*7)+12):0;
+    axes(c,w,h,stride>1?L("تكمية ADC حول Vin","ADC quantisation around Vin")
+                       :L("تكمية ADC حول Vin (درجات LSB)","ADC quantisation around Vin (LSB steps)"),
+         Math.max(40,w-64-reserve));
+    yLabels(c,w,h,yMax,yMin,"V");
+    c.strokeStyle="#34ffb2";c.lineWidth=2.5;c.beginPath();
+    for(var code=firstCode;code<=lastCode;code+=stride){
+      var sx=X(Math.max(x0,code*lsb)),ex=X(Math.min(x1,(code+stride)*lsb)),y=Y(code*lsb);
+      if(code===firstCode)c.moveTo(sx,y);else c.lineTo(sx,y);
+      c.lineTo(ex,y);
+      if(code+stride<=lastCode)c.lineTo(ex,Y(Math.min(yMax,(code+stride)*lsb)));
+    }
+    c.stroke();
+    c.strokeStyle="rgba(138,125,255,.8)";c.setLineDash([5,5]);c.beginPath();
+    c.moveTo(X(Math.max(x0,Math.min(x1,vin))),30);c.lineTo(X(Math.max(x0,Math.min(x1,vin))),h-48);c.stroke();c.setLineDash([]);
+    c.fillStyle="#ff5ea8";c.beginPath();
+    c.arc(X(Math.max(x0,Math.min(x1,vin))),Y(state.adc.vq),6+pulse,0,7);c.fill();
+    c.fillStyle="#9fc3dd";
+    fitText(c,fmt(x0,3)+" V",46,h-34,90,"left",11);
+    fitText(c,fmt(x1,3)+" V",w-14,h-34,90,"right",11);
+    if(stride>1){c.fillStyle="#ffd166";
+      fitText(c,groupLabel,w-14,24,Math.max(30,reserve-12),"right",11);
+      fitText(c,L("دون البكسل","sub-pixel"),w-14,38,90,"right",10);}
+    c.fillStyle="#eaf6ff";
+    fitText(c,"Vin="+fmt(vin,4)+"V code="+state.adc.code+" alias="+fmt(state.adc.alias,0)+"Hz",
+      50,h-14,w-64,"left",12);
+  })();
+  /* Kalman convergence */
+  (function(){var cv=$("chKalman");if(!cv||!chartOn("chKalman"))return;var g=ctx2d(cv),c=g.c,w=g.w,h=g.h;
+    axes(c,w,h,L("تقارب تقدير كالمان نحو القياس","Kalman estimate convergence to measurement"));
+    if(!state.est||kalmanSeries.length<2){noData(c,w,h);return;}
+    var xs=kalmanSeries.map(function(p){return p.x;}),zs=kalmanSeries.map(function(p){return p.z;});
+    var lo=Math.min.apply(null,xs.concat(zs)),hi=Math.max.apply(null,xs.concat(zs));
+    var pad=(hi-lo)>0?(hi-lo)*0.12:Math.max(Math.abs(hi)*0.12,1e-12);lo-=pad;hi+=pad;
+    var kMax=kalmanSeries[kalmanSeries.length-1].k||1;
+    var X=function(k){return 46+k/kMax*(w-66);};
+    var Y=function(v){return 30+(hi-v)/(hi-lo)*(h-84);};
+    yLabels(c,w,h,hi,lo,"");
+    c.strokeStyle="rgba(255,209,102,.85)";c.lineWidth=1.6;c.setLineDash([5,5]);c.beginPath();
+    kalmanSeries.forEach(function(p,i){if(i===0)c.moveTo(X(p.k),Y(p.z));else c.lineTo(X(p.k),Y(p.z));});
+    c.stroke();c.setLineDash([]);
+    c.strokeStyle="#38e1ff";c.lineWidth=2.5;c.beginPath();
+    kalmanSeries.forEach(function(p,i){if(i===0)c.moveTo(X(p.k),Y(p.x));else c.lineTo(X(p.k),Y(p.x));});
+    c.stroke();
+    var last=kalmanSeries[kalmanSeries.length-1];
+    c.fillStyle="#ff5ea8";c.beginPath();c.arc(X(last.k),Y(last.x),6+pulse,0,7);c.fill();
+    c.fillStyle="#9fc3dd";
+    fitText(c,"0",46,h-34,60,"left",11);
+    fitText(c,fmt(kMax,0)+" "+L("خطوة","steps"),w-14,h-34,90,"right",11);
+    c.fillStyle="#eaf6ff";
+    fitText(c,"x="+fmt(state.est.kalmanX,4)+", K="+fmt(state.est.kalmanK,4)+", P="+fmt(state.est.kalmanP,6),50,h-14,w-64,"left",12);
+  })();
+  /* PWM waveform */
+  (function(){var cv=$("chPwm");if(!cv||!chartOn("chPwm"))return;var g=ctx2d(cv),c=g.c,w=g.w,h=g.h;
+    axes(c,w,h,L("موجة PWM والجهد المتوسط","PWM waveform and average voltage"));
+    if(!state.pwm){noData(c,w,h);return;}
+    var V=state.pwm.V,D=state.pwm.dutyPct/100;
+    var X=function(ph){return 46+ph*(w-66);};
+    var Y=function(v){return 34+(V-v)/V*(h-92);};
+    yLabels(c,w,h,V,0,"V");
+    c.strokeStyle="#34ffb2";c.lineWidth=2.5;c.beginPath();
+    if(D<=0||D>=1){var yFlat=Y(D>=1?V:0);c.moveTo(X(0),yFlat);c.lineTo(X(1),yFlat);} /* no false drop */
+    else for(var per=0;per<3;per++){
+      var a=per/3,b=(per+D)/3,d=(per+1)/3;
+      if(per===0)c.moveTo(X(a),Y(V));else c.lineTo(X(a),Y(V));
+      c.lineTo(X(b),Y(V));c.lineTo(X(b),Y(0));c.lineTo(X(d),Y(0));
+      if(per<2)c.lineTo(X(d),Y(V));
+    }
+    c.stroke();
+    c.strokeStyle="#ff5ea8";c.setLineDash([6,5]);c.beginPath();
+    c.moveTo(46,Y(state.pwm.vavg));c.lineTo(w-14,Y(state.pwm.vavg));c.stroke();c.setLineDash([]);
+    c.fillStyle="#9fc3dd";
+    fitText(c,"0",46,h-34,60,"left",11);
+    fitText(c,"3 "+L("دورات","periods"),w-14,h-34,90,"right",11);
+    c.fillStyle="#eaf6ff";
+    fitText(c,"D="+fmt(state.pwm.dutyPct,1)+"%, Vavg="+fmt(state.pwm.vavg,3)+" V, ΔI="+fmt(state.pwm.ripple,4)+" A "+L("(مثالي)","(ideal)"),50,h-14,w-64,"left",12);
+  })();
+  /* CSV points + regression */
+  (function(){var cv=$("chCsv");if(!cv||!chartOn("chCsv"))return;var g=ctx2d(cv),c=g.c,w=g.w,h=g.h;
+    axes(c,w,h,L("بيانات سجل الحساس وخط الانحدار","Sensor-log data and regression line"));
+    if(!state.csv||!csvPoints.length){noData(c,w,h);return;}
+    var ts=csvPoints.map(function(p){return p.t;});
+    var vs=csvPoints.map(function(p){return p.v;}).concat(csvPoints.map(function(p){return p.pred;}));
+    var tMin=Math.min.apply(null,ts),tMax=Math.max.apply(null,ts);
+    var vMin=Math.min.apply(null,vs),vMax=Math.max.apply(null,vs);
+    var pad=(vMax-vMin)>0?(vMax-vMin)*0.12:Math.max(Math.abs(vMax)*0.12,1e-12);
+    vMin-=pad;vMax+=pad;
+    var X=function(t){return 46+(t-tMin)/(tMax-tMin)*(w-66);};
+    var Y=function(v){return 30+(vMax-v)/(vMax-vMin)*(h-84);};
+    yLabels(c,w,h,vMax,vMin,"");
+    c.strokeStyle="#8a7dff";c.lineWidth=2.5;c.beginPath();
+    c.moveTo(X(tMin),Y(state.csv.intercept+state.csv.slope*tMin));
+    c.lineTo(X(tMax),Y(state.csv.intercept+state.csv.slope*tMax));c.stroke();
+    c.fillStyle="#9fc3dd";
+    fitText(c,fmt(tMin,2)+" s",46,h-34,90,"left",11);
+    fitText(c,fmt(tMax,2)+" s",w-14,h-34,90,"right",11);
+    csvPoints.forEach(function(p){c.fillStyle="#34ffb2";c.beginPath();
+      c.arc(X(p.t),Y(p.v),5+pulse*0.5,0,7);c.fill();});
+    c.fillStyle="#eaf6ff";
+    fitText(c,L("انجراف","drift")+"="+fmt(state.csv.slope,5)+"/s R²="
+      +(state.csv.r2===null?L("— (غير معرّفة: ثابتة)","— (undefined: constant)"):fmt(state.csv.r2,4))
+      +" "+L("ضوضاء","noise")+"="+fmt(state.csv.noiseStd,4),50,h-14,w-64,"left",12);
+  })();
+}
+var lastChartDraw=0;
+(function loop(now){if(!reduced&&!document.hidden&&now-lastChartDraw>90){lastChartDraw=now;drawCharts(now);}requestAnimationFrame(loop);})(performance.now());
+if(window.matchMedia){var mq=matchMedia("(prefers-reduced-motion: reduce)");
+  if(mq.addEventListener)mq.addEventListener("change",function(e){reduced=e.matches;drawCharts(performance.now());});}
+window.addEventListener("resize",function(){fitScrollPad();drawCharts(performance.now());});
+if(typeof IntersectionObserver!=="undefined"){
+  var chartIO=new IntersectionObserver(function(entries){
+    entries.forEach(function(en){chartVisible[en.target.id]=en.isIntersecting;});
+    drawCharts(performance.now());},{rootMargin:"80px"});
+  ["chAdc","chKalman","chPwm","chCsv"].forEach(function(id){
+    var cv=$(id);if(cv){chartVisible[id]=true;chartIO.observe(cv);} /* draw first paint; IO then gates off-screen redraws */});
+}
+
+/* ---------- Export ---------- */
+var INPUT_UNITS={aBits:"bits",aVref:"V",aVin:"V",aDac:"code",aFs:"Hz",aFin:"Hz",aSinad:"dB",aOsr:"ratio",
+ sR0:"ohm",sBeta:"K",sT0:"degC",sT:"degC",sRmeas:"ohm",sPtT:"degC",sBridgePct:"%",sVex:"V",sSens:"mV/V",sCap:"kg",sLoad:"kg",sVexLc:"V",
+ pV:"V",pDuty:"%",pF:"Hz",pL:"mH",pDead:"ns",pTr:"ns",pTf:"ns",pI:"A",pKv:"rpm/V",
+ ePpr:"pulses/rev",eCounts:"counts",eGate:"s",eSteps:"steps/rev",eMicro:"ratio",eLead:"mm/rev",eRate:"steps/s",
+ cBaud:"baud",cData:"bits",cStop:"bits",cI2cF:"Hz",cI2cBytes:"bytes",cSpiF:"Hz",cSpiBytes:"bytes",cCanRate:"bit/s",cCanBytes:"bytes",cCanFps:"frames/s",
+ kQ:"variance",kR:"variance",kX0:"units",kP0:"variance",kZ:"units",kSlope:"units/step",kN:"steps",kAlpha:"ratio",kGyro:"deg/s",kDt:"s",kAccel:"deg",kPrev:"deg",
+ wVin:"V",wVout:"V",wIout:"A",wBuckEff:"%",wSleepUa:"uA",wActiveMa:"mA",wDutyPct:"%",wBatt:"mAh",wDerate:"ratio",wHoldI:"A",wHoldMs:"ms",wHoldDv:"V"};
+var RESULT_UNITS={bits:"bits",lsbMv:"mV",code:"code",maxCode:"code",vq:"V",qerrMv:"mV",snrIdeal:"dB",enob:"bits",
+ nyquist:"Hz",alias:"Hz",osrGain:"dB",osrBits:"bits",dacV:"V",saturated:"0/1",vin:"V",vref:"V",fs:"Hz",finHz:"Hz",
+ Rth:"ohm",TfromR:"degC",ptR:"ohm",bridgeMv:"mV",bridgeApproxMv:"mV",bridgeDiffPct:"%",lcOut:"mV",lcFs:"mV",loadPct:"%",
+ vavg:"V",ripple:"A",periodUs:"us",onUs:"us",deadPct:"%",psw:"W",rpm:"rpm",dutyPct:"%",f:"Hz",V:"V",
+ cpr:"counts/rev",angRes:"deg",totalSteps:"steps/rev",linRes:"mm",linSpeed:"mm/s",stepRpm:"rpm",revs:"rev",
+ frameBits:"bits",uartTimeMs:"ms",uartFrames:"frames/s",uartBps:"byte-equivalent/s (bytes/s only at 8 data bits)",dataBits:"bits",uartEff:"%",i2cBits:"bits",i2cTimeMs:"ms",spiTimeMs:"ms",
+ canBits:"bits",canTimeMs:"ms",canLoad:"%",
+ kalmanX:"units",kalmanK:"ratio",kalmanP:"variance",compAngle:"deg",steps:"steps",
+ linEff:"%",linHeat:"W",pout:"W",buckPin:"W",buckIin:"A",avgMa:"mA",lifeH:"h",lifeDays:"days",holdUf:"uF",
+ rows:"rows",mean:"units",std:"units",min:"units",max:"units",slope:"units/s",intercept:"units",r2:"ratio",rmse:"units",noiseStd:"units"};
+function collectExport(){
+  var inputs={};
+  Object.keys(INPUT_UNITS).forEach(function(id){var s=normDigits($(id).value);
+    var numeric=NUMRE.test(s)&&isFinite(Number(s));
+    inputs[id]={value:numeric?Number(s):s,unit:INPUT_UNITS[id],valid:fieldValid(id),
+      source:"user input (may include untouched educational starting values)"};});
+  inputs.cParity={value:$("cParity").value,unit:"mode",valid:fieldValid("cParity"),source:"user input"};
+  inputs.kMode={value:$("kMode").value,unit:"mode",valid:fieldValid("kMode"),source:"user input"};
+  var sections={};
+  SECTIONS.forEach(function(s){var name=s[0],res=state[name],clean=null;
+    if(res){clean={};Object.keys(res).forEach(function(k){
+      if(typeof res[k]==="number")clean[k]={value:isFinite(res[k])?res[k]:null,unit:RESULT_UNITS[k]||"",source:"computed"};
+      else clean[k]={value:res[k],unit:RESULT_UNITS[k]||"",source:"computed"};
+      if(k==="r2"&&res[k]===null)clean[k].note="R² undefined: constant values (غير معرّفة: قيم ثابتة)";});}
+    var se=stateErrors[name];
+    sections[name]={valid:!!res,error:se?{ar:se.ar||se.message,en:se.en||se.message}:null,results:clean};});
+  return{lab:"LAB 38 — Mechatronics & Embedded Systems Engineering Lab",
+    platform:"MURTAZA ENGINEERING & TECHNOLOGY LABS",developer:"Developer Mortada / المطور مرتضى",
+    developerName:"MURTAZA",
+    modelLimits:"Educational only: labelled ideal/approximate models (ideal quantisation SNR, labelled oversampling gain, ideal PWM ripple assuming steady-state E≈D·V, approx. switching loss, no-load Kv speed, UART frames/s with byte-equivalent = frames×dataBits/8, approx. I2C bits, ideal SPI time with no CS setup/hold or gaps, standard 11-bit CAN 47+8n bits incl. IFS before stuffing — extended 29-bit larger, entered buck efficiency, labelled battery derating). Not product/PCB design, not electrical safety, not EMC or code compliance.",
+    csvData:{source:csvSource==="synthetic"?"labelled synthetic sample":"user data",
+      points:csvPoints.map(function(pt){return{time_s:pt.t,value:pt.v,predicted:pt.pred,residual:pt.resid};})},
+    timestamp:new Date().toISOString(),language:lang,
+    dataSource:{inputs:"user inputs",csv:csvSource==="synthetic"?"labelled synthetic sample":"user data"},
+    inputs:inputs,sections:sections};
+}
+function csvCell(v){
+  if(typeof v==="number")return isFinite(v)?String(v):"";
+  var s=String(v===null||v===undefined?"":v);
+  if(/^[\s\u200B-\u200D\uFEFF]*[=+\-@|%]/.test(s)||/^[\t\r]/.test(s))s="'"+s; /* formula guard incl. leading spaces/tabs/zero-width chars; real negative numbers arrive as number type */
+  if(/[",\n\r]/.test(s)||s!==s.trim())s='"'+s.replace(/"/g,'""')+'"';
+  return s;
+}
+function download(name,content,type){
+  var blob=new Blob([content],{type:type}),url=URL.createObjectURL(blob);
+  var a=document.createElement("a");a.href=url;a.download=name;document.body.appendChild(a);a.click();
+  setTimeout(function(){URL.revokeObjectURL(url);a.remove();},400);
+}
+$("expCsv").addEventListener("click",function(){
+  var data=collectExport(),rows=[["section","key","value","unit","source","valid"]];
+  Object.keys(data.inputs).forEach(function(id){var r=data.inputs[id];
+    rows.push(["input",id,r.value,r.unit,r.source,String(r.valid)]);});
+  data.csvData.points.forEach(function(pt,i){
+    rows.push(["csv-data","row"+(i+1)+"_time_s",pt.time_s,"s",data.csvData.source,"true"]);
+    rows.push(["csv-data","row"+(i+1)+"_value",pt.value,"units",data.csvData.source,"true"]);
+    rows.push(["csv-data","row"+(i+1)+"_predicted",pt.predicted,"units","computed","true"]);
+    rows.push(["csv-data","row"+(i+1)+"_residual",pt.residual,"units","computed","true"]);});
+  Object.keys(data.sections).forEach(function(sec){var s=data.sections[sec];
+    if(!s.valid){rows.push([sec,"status","invalid","","computed","false"]);
+      if(s.error)rows.push([sec,"error",s.error.ar+" | "+s.error.en,"","computed","false"]);return;}
+    Object.keys(s.results).forEach(function(k){var r=s.results[k];
+      var val=(k==="r2"&&r.value===null)?"undefined (constant values) / غير معرّفة (قيم ثابتة)":r.value;
+      rows.push([sec,k,val,r.unit,sec==="csv"&&data.dataSource.csv.indexOf("synthetic")>=0?"labelled synthetic sample":"computed from user inputs","true"]);});});
+  rows.push(["meta","lab",data.lab,"","meta",""],["meta","platform",data.platform,"","meta",""],
+    ["meta","developer",data.developer,"","meta",""],["meta","model_limits",data.modelLimits,"","meta",""],
+    ["meta","timestamp",data.timestamp,"","meta",""],["meta","language",data.language,"","meta",""],
+    ["meta","csv_source",data.dataSource.csv,"","meta",""]);
+  download("lab38-mechatronics-results.csv","\uFEFF"+rows.map(function(r){return r.map(csvCell).join(",");}).join("\n"),"text/csv;charset=utf-8");
+  logEvent("تم تصدير CSV","Exported CSV");
+});
+$("expJson").addEventListener("click",function(){
+  download("lab38-mechatronics-results.json",JSON.stringify(collectExport(),null,2),"application/json");
+  logEvent("تم تصدير JSON","Exported JSON");
+});
+
+/* ---------- Language ---------- */
+function applyLang(){
+  document.documentElement.lang=lang;
+  document.documentElement.dir=lang==="ar"?"rtl":"ltr";
+  document.title=lang==="ar"
+    ?"LAB 38 — مختبر هندسة الميكاترونيكس والأنظمة المدمجة | Mechatronics & Embedded Systems Engineering Lab"
+    :"LAB 38 — Mechatronics & Embedded Systems Engineering Lab | مختبر هندسة الميكاترونيكس والأنظمة المدمجة";
+  document.querySelectorAll("[data-ar]").forEach(function(el){
+    el.textContent=lang==="ar"?el.getAttribute("data-ar"):el.getAttribute("data-en");});
+  document.querySelectorAll("[data-aria-ar]").forEach(function(el){
+    el.setAttribute("aria-label",lang==="ar"?el.getAttribute("data-aria-ar"):el.getAttribute("data-aria-en"));});
+  document.querySelectorAll("[data-ph-ar]").forEach(function(el){
+    el.placeholder=lang==="ar"?el.getAttribute("data-ph-ar"):el.getAttribute("data-ph-en");});
+  $("langBtn").textContent=lang==="ar"?"English":"العربية";
+  var cap=document.querySelector?document.querySelector(".mz-cap"):null;
+  if(cap)cap.textContent=lang==="ar"?"دائرة حية · حركة فورية":"LIVE CIRCUIT · REAL-TIME MOTION";
+  if(typeof sabOpen!=="undefined")updateSabLabel();
+  renderSuggestions();renderLog();update();fitScrollPad();
+}
+$("langBtn").addEventListener("click",function(){
+  lang=lang==="ar"?"en":"ar";applyLang();
+  if(lang==="en")logEvent("بُدّلت اللغة إلى الإنجليزية","Language switched to English");
+  else logEvent("بُدّلت اللغة إلى العربية","Language switched to Arabic");
+});
+
+/* ---------- Inputs wiring ---------- */
+document.querySelectorAll("input,select").forEach(function(el){
+  if(el.id==="csvFile"||el.id==="sabInput")return;
+  el.addEventListener("input",update);el.addEventListener("change",update);
+});
+$("csvText").addEventListener("input",function(){
+  csvSource=$("csvText").value===SAMPLE_CSV?"synthetic":"user";update();});
+$("csvSample").addEventListener("click",function(){
+  $("csvText").value=SAMPLE_CSV;csvSource="synthetic";update();
+  logEvent("حُمّلت العيّنة الاصطناعية الموسومة","Loaded labelled synthetic sample");});
+$("csvClear").addEventListener("click",function(){
+  $("csvText").value="";csvSource="user";update();
+  logEvent("مُسحت بيانات CSV","Cleared CSV data");});
+function csvUploadError(e){
+  /* The uploaded file is rejected, but previously displayed/exported CSV stays. */
+  var msg=lang==="ar"?(e.ar||e.message):(e.en||e.message);
+  if(state.csv&&csvPoints.length){
+    warnAppend("outCsv","⚠ "+msg+" "+L("أُبقيت بيانات CSV السابقة معروضة وقابلة للتصدير كما هي؛ الملف الجديد لم يُستخدم.",
+      "Previous CSV data remains displayed and exportable unchanged; the new file was not used."));
+    var base=csvSource==="synthetic"
+      ?L("مصدر البيانات: عيّنة اصطناعية موسومة (ليست قياسات حقيقية).","Data source: labelled synthetic sample (not real measurements).")
+      :L("مصدر البيانات: بيانات أدخلتها/رفعتها أنت (تبقى على جهازك).","Data source: data you entered/uploaded (stays on your device).");
+    $("csvSource").textContent=base+" "+L("(آخر ملف مرفوع لم يُستخدم.)","(Last uploaded file was not used.)");
+  }else{
+    showErr("outCsv",e);
+    $("csvSource").textContent=L("مصدر البيانات: لم تُستخدم بيانات الملف المرفوع، ولا بيانات سابقة صالحة.",
+      "Data source: uploaded file data was not used, and no previous valid data exists.");
+  }
+  announceErrors();drawCharts(performance.now());}
+$("csvFile").addEventListener("change",function(){
+  var f=$("csvFile").files&&$("csvFile").files[0];$("csvFile").value="";if(!f)return;
+  if(f.size>1024*1024){csvUploadError(err("الملف أكبر من 1MB — لم تُستخدم بياناته.","File is larger than 1MB — its data was not used."));return;}
+  var reader=new FileReader();
+  reader.onload=function(){var txt=String(reader.result||"");$("csvText").value=txt;
+    csvSource=txt===SAMPLE_CSV?"synthetic":"user";update();
+    logEvent("رُفع ملف CSV من جهازك","Uploaded CSV file from your device");};
+  reader.onerror=function(){csvUploadError(err("تعذّرت قراءة الملف — لم تُستخدم بياناته.","Could not read the file — its data was not used."));};
+  reader.readAsText(f);
+});
+
+/* ---------- Sabouna AI ---------- */
+var sabOpen=false,sabBusy=false;
+function sabMsg(text,who){var d=document.createElement("div");d.className="msg "+who;d.textContent=text;
+  $("sabMsgs").appendChild(d);$("sabMsgs").scrollTop=$("sabMsgs").scrollHeight;return d;}
+var SUGGESTIONS=[
+ ["ما قيم لوحة التحكم الحالية؟","What are the current dashboard values?"],
+ ["اشرح قسم ADC وأخذ العيّنات ونتائجه الحالية","Explain the ADC and sampling section and its current results"],
+ ["كيف أستخدم قسم CSV؟","How do I use the CSV section?"],
+ ["ما حدود هذا المختبر؟","What are this lab's limits?"]];
+function renderSuggestions(){
+  $("sabSug").innerHTML="";
+  SUGGESTIONS.forEach(function(s){var b=document.createElement("button");b.type="button";
+    b.textContent=lang==="ar"?s[0]:s[1];
+    b.addEventListener("click",function(){askSabouna(b.textContent);});
+    $("sabSug").appendChild(b);});
+}
+function liveSummary(){
+  var parts=[],missing=[];
+  if(state.adc)parts.push("LSB="+fmt(state.adc.lsbMv,4)+" mV, code="+state.adc.code+", alias="+fmt(state.adc.alias,1)+" Hz, ENOB="+fmt(state.adc.enob,2));
+  else missing.push("ADC");
+  if(state.sen)parts.push(L("ثرمستور","thermistor")+"="+fmt(state.sen.Rth,1)+" Ω, Pt100="+fmt(state.sen.ptR,2)+" Ω, "+L("جسر","bridge")+"="+fmt(state.sen.bridgeMv,3)+" mV");
+  else missing.push(L("الحساسات","sensors"));
+  if(state.pwm)parts.push("PWM Vavg="+fmt(state.pwm.vavg,3)+" V, ΔI="+fmt(state.pwm.ripple,4)+" A "+L("(مثالي)","(ideal)")+", "+fmt(state.pwm.rpm,0)+" rpm "+L("(بلا حمل)","(no load)"));
+  else missing.push("PWM");
+  if(state.enc)parts.push(L("إنكودر","encoder")+"="+fmt(state.enc.rpm,1)+" rpm, "+L("دقة خطية","linear res.")+"="+fmt(state.enc.linRes*1000,2)+" µm");
+  else missing.push(L("الإنكودر","encoder"));
+  if(state.com)parts.push("UART="+fmt(state.com.uartFrames,0)+" "+L("إطار/ث","frames/s")+" ("+fmt(state.com.uartBps,0)+" "+L("مكافئ بايت/ث","byte-equiv./s")+"), CAN "+L("حمل تقريبي","approx. load")+"="+fmt(state.com.canLoad,2)+"%");
+  else missing.push(L("الاتصالات","comms"));
+  if(state.est)parts.push(L("كالمان","Kalman")+" x="+fmt(state.est.kalmanX,4)+", K="+fmt(state.est.kalmanK,4));
+  else missing.push(L("التقدير","estimation"));
+  if(state.pow)parts.push(L("بطارية (مخفّضة)","battery (derated)")+"="+fmt(state.pow.lifeH,1)+" h, "+L("حرارة خطي","linear heat")+"="+fmt(state.pow.linHeat,3)+" W");
+  else missing.push(L("الطاقة","power"));
+  if(state.csv)parts.push("CSV "+L("انجراف","drift")+"="+fmt(state.csv.slope,6)+"/s, R²="+(state.csv.r2===null?L("— (غير معرّفة: قيم ثابتة)","— (undefined: constant values)"):fmt(state.csv.r2,5))+" ("+(csvSource==="synthetic"?L("عيّنة اصطناعية موسومة","labelled synthetic sample"):L("بياناتك","your data"))+")");
+  else missing.push("CSV");
+  var out=L("قيمك الحية الآن: ","Your live values now: ")+parts.join(" · ");
+  if(missing.length)out+=L(" — أقسام بلا قيم صالحة الآن: "," — sections with no valid values now: ")+missing.join(", ");
+  return out;
+}
+function localAnswer(q){
+  var s=" "+q.toLowerCase().replace(/[؟?.,!؛:()«»"']/g," ")+" ";
+  function word(){for(var i=0;i<arguments.length;i++){
+    var w=arguments[i];
+    if(/^[a-z0-9][a-z0-9 \-\/]*$/.test(w)){if(new RegExp("(^|[^a-z0-9])"+w.replace(/[\-\/]/g,"\\$&")+"([^a-z0-9]|$)").test(s))return true;}
+    else if(s.indexOf(w)>=0)return true;}
+    return false;}
+  /* Generic words (dashboard, duty cycle, dead time, battery life, export)
+     only count as lab questions with lab context and no outside context. */
+  var labCtx=word("lab","section","sections","current","here","this lab","مختبر","المختبر","قسم","الأقسام","الحالية","الحالي","هنا","هذا المختبر","قيم");
+  var outside=word("excel","spreadsheet","google sheets","word document","powerpoint","car","cars","phone","phones","iphone","android","cooking","recipe","conversation","chat with","سيارة","هاتف","جوال","طبخ","وصفة","محادثة مع");
+  if(word("تصدير النتائج","تصدير csv","تصدير json","أصدّر","اصدّر","صدّر النتائج","كيف أصدّر","export results","export csv","export json")
+     &&!outside&&!word("بضاعة","بضائع","شحنة","شحنات","جمارك","للخارج","إلى الخارج","تجارة خارجية","goods","shipment","customs"))
+    return L("من لوحة التحكم: زرّا تصدير CSV وJSON يحفظان مدخلاتك ونتائج الأقسام ونقاط CSV مع الوحدات ومصدر البيانات وحدود النماذج وعلم صحة كل قسم ومدخل.",
+             "From the dashboard: Export CSV and JSON save your inputs, section results and CSV points with units, data source, model limits and validity flags for each section and input.");
+  if(word("csv","انحدار الحساس","سجل الحساس","sensor log","drift regression")&&!outside)
+    return L("قسم CSV صارم: الترويسة بالضبط time_s,value، ≥5 صفوف بزمن متزايد بصرامة، بلا اقتباس أو مسافات أو أعمدة زائدة. يعطي mean/std عيّني/min/max وانحدار انجراف وR² (غير معرّفة عند قيم ثابتة) وRMSE وضوضاء بقايا. ",
+             "CSV section is strict: header exactly time_s,value, ≥5 rows with strictly increasing time, no quotes, spaces or extra columns. It gives mean/sample std/min/max, drift regression, R² (undefined for constant values), RMSE and residual noise. ")+liveSummary();
+  if(word("adc","dac","alias","nyquist","enob","sinad","lsb","quantisation","quantization","oversampling","sampling","أخذ العيّنات","أخذ العينات","اخذ العينات","اخذ العيّنات","تكمية","طيّ التردد","المحول التناظري"))
+    return L("قسم ADC/DAC: LSB=Vref/2^N، والكود floor(Vin/LSB) مقصوص مع تحذير تشبع، وSNR المثالية 6.02N+1.76 موسومة مثالية، وENOB من SINAD، وalias بطيّ fin حول مضاعفات fs، وتحذير غموض عند fin=fs/2 بالضبط. ",
+             "ADC/DAC section: LSB=Vref/2^N, code=floor(Vin/LSB) clipped with a saturation warning, ideal SNR 6.02N+1.76 labelled ideal, ENOB from SINAD, alias by folding fin around multiples of fs, and an ambiguity warning at exactly fin=fs/2. ")+liveSummary();
+  if(word("thermistor","pt100","rtd","wheatstone","load cell","bridge sensor","sensors","ثرمستور","جسر ويتستون","خلية حمل","حساس الحرارة","اشرح الحساسات","الحساسات","قسم الحساسات"))
+    return L("الحساسات: ثرمستور Beta بالاتجاهين، وPt100 بمعادلة Callendar–Van Dusen (بالحد التكعيبي تحت الصفر)، وربع جسر بالصيغة الدقيقة (ΔR/R)/(4+2ΔR/R) مع فرق التقريب الخطي، وخلية حمل بحساسية mV/V. ",
+             "Sensors: Beta thermistor both ways, Pt100 by Callendar–Van Dusen (cubic term below zero), quarter bridge by the exact (ΔR/R)/(4+2ΔR/R) with linear-approximation difference, and load cell by mV/V sensitivity. ")+liveSummary();
+  if(word("pwm","dc motor","kv","motor speed","switching loss","switching losses","محرك dc","سرعة المحرك","ثابت سرعة","تموّج التيار","خسائر التبديل","قسم pwm")
+     ||((word("duty cycle","dead time","dead-time","دورة العمل","الزمن الميت"))&&(labCtx||word("motor","محرك","half-bridge","نصف جسر"))&&!outside))
+    return L("قسم PWM: Vavg=D·V، وتموّج ΔI=V·D(1−D)/(L·f) نموذج مثالي موسوم (حالة مستقرة E≈D·V)، وزمن ميت لانتقالين/نصف جسر كنسبة 2·td·f، وخسائر تبديل تقريبية موسومة (مُصفّرة عند D=0/100%)، وسرعة Kv·Vavg بلا حمل. ",
+             "PWM section: Vavg=D·V, ripple ΔI=V·D(1−D)/(L·f) as a labelled ideal model (steady-state E≈D·V), dead time for two transitions/half-bridge as 2·td·f share, labelled approximate switching loss (zeroed at D=0/100%), and no-load Kv·Vavg speed. ")+liveSummary();
+  if(word("encoder","quadrature","stepper","microstep","lead screw","إنكودر","انكودر","محرك خطوي","التقدم اللولبي","قسم الحركة"))
+    return L("الحركة: عدّات/دورة=4·PPR بتفكيك quadrature، وRPM من العدّات والبوابة، وخطوات×microstep مع تقدم لولبي للدقة والسرعة الخطيتين. ",
+             "Motion: counts/rev=4·PPR with quadrature decoding, RPM from counts and gate, and steps×microstep with screw lead for linear resolution and speed. ")+liveSummary();
+  if(word("uart","i2c","spi","can bus","can frame","can protocol","baud","اتصالات مدمجة","اشرح الاتصالات","قسم الاتصالات","حمل الناقل","بروتوكول can","بروتوكول كان")
+     ||(word("حمل ناقل")&&!word("بضاعة","بضائع","شاحنة","شحنات","truck","cargo"))
+     ||(word("الاتصالات")&&!outside))
+    return L("الاتصالات: إطار UART ببتات قابلة (بيانات/تكافؤ/توقف 1 أو 1.5 أو 2) وإنتاجية إطارات/ث ومكافئ بايت، وI2C تقريبي موسوم مع ACK وSTART/STOP، وSPI مثالي موسوم بلا CS setup/hold، وCAN قياسي 11-bit ‏47+8n بت شامل IFS قبل stuffing موسوم مع حمل ناقل تقريبي. ",
+             "Comms: UART frame with configurable data/parity/stop bits (1, 1.5 or 2), throughput in frames/s and byte-equivalent/s; labelled approximate I2C with ACK and START/STOP; labelled ideal SPI with no CS setup/hold; and standard 11-bit CAN 47+8n bits incl. IFS before stuffing, labelled, with approximate bus load. ")+liveSummary();
+  if(word("kalman","complementary filter","مرشح كالمان","كالمان","المرشح المكمّل","مرشح مكمّل","المرشح المكمل","مرشح مكمل"))
+    return L("التقدير: كالمان 1D تكراري حقيقي بـQ وR وx0 وP0 وقياس ثابت أو منحدر، يعرض K وP والتقدير ورسم تقارب؛ ومرشح مكمّل alpha لزاوية جيرو/مسرّع. ",
+             "Estimation: a real recursive 1-D Kalman filter with Q, R, x0, P0 and constant or ramp measurement, showing K, P, estimate and convergence chart; plus an alpha complementary filter for gyro/accelerometer angle. ")+liveSummary();
+  if(word("buck","holdup","linear regulator","sleep current","embedded power","منظم خطي","مكثف holdup","تيار النوم","قسم الطاقة","طاقة مدمجة")
+     ||(word("battery life","عمر البطارية")&&(labCtx||word("embedded","مدمجة","derating","خفض"))&&!outside)
+     ||(word("الطاقة")&&!outside&&!word("شمسية","solar")))
+    return L("الطاقة: منظم خطي كفاءة وحرارة، وbuck بكفاءة مدخلة وتيار دخل، ومتوسط نوم/نشاط لعمر بطارية مخفّضة بعامل خفض موسوم، ومكثف holdup من C=I·Δt/ΔV. ",
+             "Power: linear-regulator efficiency and heat, buck with entered efficiency and input current, sleep/active average for derated battery life with labelled derating factor, and holdup capacitor C=I·Δt/ΔV. ")+liveSummary();
+  if(word("كيف أستخدم المختبر","كيف استخدم المختبر","طريقة استخدام المختبر","how do i use this lab","how to use this lab","how does this lab work"))
+    return L("غيّر أي مدخل في الأقسام الثمانية فتتحدث اللوحة والرسوم فوراً؛ المدخل غير الصالح يظهر خطأ وقيمة «—» بلا انهيار. الصق CSV بالصيغة المعلنة أو ارفع ملفاً، صدّر النتائج من اللوحة، وبدّل اللغة من الأعلى.",
+             "Change any input in the eight sections and the dashboard and charts update instantly; invalid input shows an error and “—” without crashing. Paste CSV in the declared format or upload a file, export from the dashboard, and switch language at the top.");
+  if(word("حدود المختبر","حدود هذا المختبر","حدود النموذج","lab limits","lab s limits","limits of this lab","model limits","pcb design","electrical safety","emc compliance"))
+    return L("هذا مختبر تعليمي فقط: ليس تصميم منتج أو PCB، ولا سلامة كهربائية، ولا مطابقة EMC أو أي كود. كل نموذج مثالي/تقريبي موسوم وحدوده موثقة داخل قسمه.",
+             "This is an educational lab only: not product or PCB design, not electrical safety, and not EMC or code compliance. Every ideal/approximate model is labelled with limits documented in its section.");
+  if(word("ما هذا المختبر","ما هذا المشروع","what is this lab","about this lab","عن المختبر"))
+    return L("LAB 38 ضمن MURTAZA ENGINEERING & TECHNOLOGY LABS من المطور مرتضى: ADC/DAC وأخذ عيّنات، حساسات، PWM ومحرك DC، إنكودر وحركة، اتصالات، كالمان ومكمّل، طاقة مدمجة، وCSV سجل حساس صارم — كلها محسوبة حياً من قيم الحقول.",
+             "LAB 38 in MURTAZA ENGINEERING & TECHNOLOGY LABS by Developer Mortada: ADC/DAC and sampling, sensors, PWM and DC motor, encoder and motion, comms, Kalman and complementary filtering, embedded power, and strict sensor-log CSV — all computed live from the field values.");
+  if((word("dashboard")&&(labCtx||word("values","indicators"))&&!outside)
+     ||(word("لوحة التحكم")&&(labCtx||word("مؤشرات")))&&!outside
+     ||word("مؤشرات اللوحة","قيم اللوحة"))
+    return liveSummary();
+  return null;
+}
+function askSabouna(text){
+  var q=String(text||"").trim();if(!q||sabBusy)return;
+  sabMsg(q,"me");$("sabInput").value="";
+  var local=localAnswer(q);
+  if(local!==null){sabMsg(local,"bot");return;}
+  sabBusy=true;
+  var thinking=sabMsg(L("صابونة تفكّر…","Sabouna is thinking…"),"bot");
+  $("sabSend").disabled=true;
+  var ctrl=("AbortController" in window)?new AbortController():null;
+  var timer=ctrl?setTimeout(function(){ctrl.abort();},30000):null;
+  fetch("https://sabouna-ai-production.up.railway.app/api/assistant/chat",{
+    method:"POST",headers:{"Content-Type":"application/json"},
+    signal:ctrl?ctrl.signal:undefined,
+    body:JSON.stringify({message:q,project:"LAB 38 — Mechatronics & Embedded Systems Engineering Lab",
+      lang:lang,history:generalHistory.slice(-10)})
+  }).then(function(res){return res.json().catch(function(){return{};}).then(function(data){return{ok:res.ok,data:data};});})
+  .then(function(r){
+    if(timer)clearTimeout(timer);
+    if(r.data&&r.data.reply){
+      thinking.textContent=r.data.reply;
+      generalHistory.push({role:"user",content:q},{role:"assistant",content:r.data.reply});
+      generalHistory=generalHistory.slice(-20);
+    }else if(r.data&&r.data.error){
+      thinking.textContent=r.data.error;
+    }else{
+      thinking.textContent=L("خدمة صابونة العامة غير متاحة الآن — أسئلة المختبر ما تزال تُجاب محلياً من بياناتك.",
+                             "Sabouna's general service is unavailable right now — lab questions are still answered locally from your data.");
+    }
+  }).catch(function(){
+    if(timer)clearTimeout(timer);
+    thinking.textContent=L("تعذّر الوصول لخدمة صابونة العامة الآن — أسئلة المختبر ما تزال تُجاب محلياً من بياناتك.",
+                           "Could not reach Sabouna's general service right now — lab questions are still answered locally from your data.");
+  }).then(function(){sabBusy=false;$("sabSend").disabled=false;});
+}
+function updateSabLabel(){
+  $("sabBtn").setAttribute("aria-label",sabOpen
+    ?(lang==="ar"?"إغلاق مساعد صابونة AI":"Close Sabouna AI assistant")
+    :(lang==="ar"?"فتح مساعد صابونة AI":"Open Sabouna AI assistant"));}
+$("sabBtn").addEventListener("click",function(){
+  sabOpen=!sabOpen;$("sabPanel").classList.toggle("open",sabOpen);
+  $("sabBtn").setAttribute("aria-expanded",String(sabOpen));updateSabLabel();
+  if(sabOpen)$("sabInput").focus();
+  if(sabOpen&&!$("sabMsgs").children.length)
+    sabMsg(L("أهلاً! أنا صابونة AI. اسألني عن أي قسم في مختبر الميكاترونيكس والأنظمة المدمجة — أجيب من بياناتك الحية — أو أي سؤال عام.",
+             "Hi! I'm Sabouna AI. Ask me about any section of the mechatronics & embedded systems lab — I answer from your live data — or any general question."),"bot");
+});
+function closeSab(){sabOpen=false;$("sabPanel").classList.remove("open");
+  $("sabBtn").setAttribute("aria-expanded","false");updateSabLabel();$("sabBtn").focus();}
+$("sabClose").addEventListener("click",closeSab);
+document.addEventListener("keydown",function(e){if(e.key==="Escape"&&sabOpen)closeSab();});
+$("sabSend").addEventListener("click",function(){askSabouna($("sabInput").value);});
+$("sabInput").addEventListener("keydown",function(e){if(e.key==="Enter")askSabouna($("sabInput").value);});
+function moveEyes(x,y){
+  var r=$("sabBtn").getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
+  var dx=x-cx,dy=y-cy,d=Math.hypot(dx,dy)||1,m=Math.min(3.2,d/40);
+  document.querySelectorAll("#sabBtn .pupil").forEach(function(p){
+    p.style.transform="translate("+(dx/d*m)+"px,"+(dy/d*m)+"px)";});
+}
+window.addEventListener("pointermove",function(e){moveEyes(e.clientX,e.clientY);},{passive:true});
+window.addEventListener("touchmove",function(e){if(e.touches[0])moveEyes(e.touches[0].clientX,e.touches[0].clientY);},{passive:true});
+window.addEventListener("touchstart",function(e){if(e.touches[0])moveEyes(e.touches[0].clientX,e.touches[0].clientY);},{passive:true});
+
+/* ---------- Init ---------- */
+$("csvText").value=SAMPLE_CSV;csvSource="synthetic";
+logEvent("فُتح المختبر وحُمّلت العيّنة الاصطناعية الموسومة","Lab opened with labelled synthetic sample loaded");
+applyLang();
+</script>
+<script>
+/* ===== MORTADA ANIMATION SYSTEM v2 (MZ-ANIM-V2-ALL) — مشهد بطل حي + جسيمات أمامية ===== */
+(function(){
+"use strict";
+var THEME="circuit",CAP=(document.documentElement.lang==="ar"?"دائرة حية · حركة فورية":"LIVE CIRCUIT · REAL-TIME MOTION");
+var reduced=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+var COL=["#34ffb2","#38e1ff","#8a7dff","#ff5ea8","#ffd166"];
+function mkScene(){
+  var host=document.querySelector("header.hero, .hero, header, nav")||document.querySelector(".wrap,main,.container")||document.body;
+  var d=document.createElement("div");d.className="mz-scene";d.setAttribute("aria-hidden","true");
+  d.innerHTML='<canvas></canvas><div class="mz-cap">'+CAP+'</div>';
+  if(host===document.body||host.classList.contains("wrap")||host.tagName==="MAIN"){host.insertBefore(d,host.firstChild);}
+  else if(host.parentNode){host.parentNode.insertBefore(d,host.nextSibling);}
+  return d.querySelector("canvas");
+}
+var cv=mkScene(),ctx=cv.getContext("2d"),W=0,H=0,t=0,raf=0,running=true;
+var pc=document.createElement("canvas");pc.className="mz-particles";pc.setAttribute("aria-hidden","true");
+document.body.appendChild(pc);var px=pc.getContext("2d"),parts=[];
+function resize(){
+  var r=(cv.parentNode||cv).getBoundingClientRect(),dpr=Math.min(window.devicePixelRatio||1,2);
+  W=Math.max(r.width,50);H=Math.max(r.height,50);
+  cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);
+  pc.width=innerWidth;pc.height=innerHeight;
+  var n=Math.min(46,Math.max(20,Math.round(innerWidth/28)));parts=[];
+  for(var i=0;i<n;i++)parts.push({x:Math.random()*innerWidth,y:Math.random()*innerHeight,
+    r:1+Math.random()*2.2,s:.25+Math.random()*.7,c:COL[i%COL.length],p:Math.random()*6.28});
+}
+function glow(x,y,r,c){var g=ctx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,c);g.addColorStop(1,"rgba(0,0,0,0)");
+  ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r,0,6.283);ctx.fill();}
+function orbitScene(cx,cy,R){
+  glow(cx,cy,R*1.15,"rgba(56,225,255,.30)");
+  var g=ctx.createRadialGradient(cx-R*.35,cy-R*.4,R*.1,cx,cy,R);
+  g.addColorStop(0,"#7df3ff");g.addColorStop(.55,"#1d7fd6");g.addColorStop(1,"#062a5e");
+  ctx.fillStyle=g;ctx.beginPath();ctx.arc(cx,cy,R,0,6.283);ctx.fill();
+  ctx.strokeStyle="rgba(190,245,255,.55)";ctx.lineWidth=1;
+  for(var i=-2;i<=2;i++){ctx.beginPath();ctx.ellipse(cx,cy,R*Math.abs(Math.cos(t*.5+i*.63))+.01,R,0,0,6.283);ctx.stroke();
+    ctx.beginPath();ctx.ellipse(cx,cy+i*R*.36,R*Math.cos(i*.36),R*.16,0,0,6.283);ctx.stroke();}
+  for(var k=0;k<4;k++){var rx=R*(1.45+k*.34),ry=rx*.42,tilt=-.42+k*.2;
+    ctx.save();ctx.translate(cx,cy);ctx.rotate(tilt);
+    ctx.strokeStyle=COL[k];ctx.globalAlpha=.75;ctx.lineWidth=1.6;
+    ctx.beginPath();ctx.ellipse(0,0,rx,ry,0,0,6.283);ctx.stroke();ctx.globalAlpha=1;
+    for(var s=0;s<3;s++){var a=t*(.55-k*.08)+s*2.09+k,sx=Math.cos(a)*rx,sy=Math.sin(a)*ry;
+      ctx.strokeStyle=COL[k];ctx.setLineDash([4,7]);ctx.lineDashOffset=-t*36;ctx.globalAlpha=.65;
+      ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(sx,sy);ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=1;
+      glow(sx,sy,17,COL[k]);ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(sx,sy,3.4,0,6.283);ctx.fill();}
+    ctx.restore();}
+  var pr=(t*46)%(R*1.9);ctx.strokeStyle="rgba(52,255,178,"+(0.75*(1-pr/(R*1.9)))+")";ctx.lineWidth=2;
+  ctx.beginPath();ctx.arc(cx,cy,R+pr,0,6.283);ctx.stroke();
+}
+function networkScene(cx,cy,R){
+  var N=11,nodes=[];
+  for(var i=0;i<N;i++){var a=t*.22+i*(6.283/N),rr=R*(1.25+((i*37)%10)/16);
+    nodes.push({x:cx+Math.cos(a)*rr*1.55,y:cy+Math.sin(a)*rr*.72,c:COL[i%COL.length]});}
+  glow(cx,cy,R*1.5,"rgba(138,125,255,.34)");
+  nodes.forEach(function(n,i){
+    ctx.strokeStyle="rgba(56,225,255,.4)";ctx.lineWidth=1.2;
+    ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(n.x,n.y);ctx.stroke();
+    var m=nodes[(i+1)%N];ctx.strokeStyle="rgba(138,125,255,.30)";
+    ctx.beginPath();ctx.moveTo(n.x,n.y);ctx.lineTo(m.x,m.y);ctx.stroke();
+    var p=((t*.35)+(i*.17))%1;glow(cx+(n.x-cx)*p,cy+(n.y-cy)*p,13,n.c);
+    glow(n.x,n.y,24,n.c);ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(n.x,n.y,4,0,6.283);ctx.fill();});
+  glow(cx,cy,44,"rgba(52,255,178,.8)");ctx.fillStyle="#eafff5";
+  ctx.beginPath();ctx.arc(cx,cy,11+Math.sin(t*3)*2,0,6.283);ctx.fill();
+}
+function waveScene(cx,cy,R){
+  for(var k=0;k<5;k++){ctx.strokeStyle=COL[k];ctx.lineWidth=2.6-k*.3;ctx.globalAlpha=.95-k*.13;
+    ctx.shadowColor=COL[k];ctx.shadowBlur=13;ctx.beginPath();
+    for(var x=0;x<=W;x+=5){var y=cy+Math.sin(x*.016+t*(1.6+k*.35)+k*1.25)*(26+k*13)*Math.sin(x/W*Math.PI);
+      x===0?ctx.moveTo(x,y):ctx.lineTo(x,y);}
+    ctx.stroke();ctx.shadowBlur=0;ctx.globalAlpha=1;}
+  for(var i=0;i<26;i++){var bx=(i/25)*W,bh=Math.abs(Math.sin(t*2.4+i*1.7))*(34+((i*53)%46));
+    ctx.fillStyle=COL[i%COL.length];ctx.globalAlpha=.5;
+    ctx.fillRect(bx-3,H-34-bh,6,bh);ctx.globalAlpha=1;}
+}
+function atomScene(cx,cy,R){
+  glow(cx,cy,R*1.4,"rgba(255,94,168,.30)");
+  for(var k=0;k<4;k++){ctx.save();ctx.translate(cx,cy);ctx.rotate(k*Math.PI/4+t*.14);
+    ctx.strokeStyle=COL[k];ctx.globalAlpha=.8;ctx.lineWidth=1.8;
+    ctx.beginPath();ctx.ellipse(0,0,R*1.9,R*.68,0,0,6.283);ctx.stroke();ctx.globalAlpha=1;
+    for(var s=0;s<2;s++){var a=t*(1.1+k*.22)+s*Math.PI,ex=Math.cos(a)*R*1.9,ey=Math.sin(a)*R*.68;
+      glow(ex,ey,19,COL[k]);ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(ex,ey,4,0,6.283);ctx.fill();}
+    ctx.restore();}
+  glow(cx,cy,52,"rgba(255,209,102,.85)");ctx.fillStyle="#fff7e0";
+  ctx.beginPath();ctx.arc(cx,cy,16+Math.sin(t*3.4)*3,0,6.283);ctx.fill();
+}
+function circuitScene(cx,cy,R){
+  ctx.lineWidth=2;
+  for(var i=0;i<14;i++){var y=24+i*((H-48)/13),x0=(i%3)*70+16;
+    ctx.strokeStyle=COL[i%COL.length];ctx.globalAlpha=.55;ctx.beginPath();
+    ctx.moveTo(x0,y);ctx.lineTo(cx-R+((i*67)%90),y);ctx.lineTo(cx-R+((i*67)%90),cy+((i%5)-2)*26);
+    ctx.lineTo(cx,cy+((i%5)-2)*26);ctx.stroke();ctx.globalAlpha=1;
+    var p=((t*.5)+(i*.13))%1;glow(x0+(cx-x0)*p,y,12,COL[i%COL.length]);}
+  var s=R*1.05;ctx.save();ctx.translate(cx,cy);
+  ctx.fillStyle="rgba(8,24,48,.92)";ctx.strokeStyle="#38e1ff";ctx.lineWidth=2.4;
+  ctx.shadowColor="#38e1ff";ctx.shadowBlur=26;
+  ctx.beginPath();ctx.roundRect(-s/2,-s/2,s,s,16);ctx.fill();ctx.stroke();ctx.shadowBlur=0;
+  ctx.strokeStyle="rgba(52,255,178,.85)";
+  for(var j=0;j<6;j++){var o=-s/2+12+j*(s-24)/5;
+    ctx.beginPath();ctx.moveTo(o,-s/2);ctx.lineTo(o,-s/2-20);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(o,s/2);ctx.lineTo(o,s/2+20);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(-s/2,o);ctx.lineTo(-s/2-20,o);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(s/2,o);ctx.lineTo(s/2+20,o);ctx.stroke();}
+  glow(0,0,s*.62,"rgba(52,255,178,.55)");ctx.fillStyle="#eafff5";
+  ctx.beginPath();ctx.arc(0,0,13+Math.sin(t*3.2)*3,0,6.283);ctx.fill();ctx.restore();
+}
+function codeScene(cx,cy,R){
+  ctx.font="700 17px monospace";ctx.textAlign="center";
+  var glyphs="01<>{}[]();=+-*/#@$%";
+  for(var i=0;i<Math.floor(W/34);i++){var x=20+i*34,sp=44+((i*71)%70),off=(t*sp+i*97)%(H+160);
+    for(var j=0;j<7;j++){var y=off-j*24;if(y<8||y>H-8)continue;
+      ctx.fillStyle=COL[(i+j)%COL.length];ctx.globalAlpha=1-j*.13;
+      ctx.shadowColor=ctx.fillStyle;ctx.shadowBlur=j===0?14:0;
+      ctx.fillText(glyphs[(i*7+j+Math.floor(t*2))%glyphs.length],x,y);}}
+  ctx.shadowBlur=0;ctx.globalAlpha=1;glow(cx,cy,R*1.2,"rgba(52,255,178,.26)");
+}
+function draw(){
+  ctx.clearRect(0,0,W,H);
+  var cx=W/2,cy=H/2-8,R=Math.min(W,H)*.27;
+  ({orbit:orbitScene,network:networkScene,wave:waveScene,atom:atomScene,
+    circuit:circuitScene,code:codeScene}[THEME]||networkScene)(cx,cy,R);
+  px.clearRect(0,0,innerWidth,innerHeight);
+  parts.forEach(function(p){p.y-=p.s;p.x+=Math.sin(t*1.4+p.p)*.35;
+    if(p.y<-6){p.y=innerHeight+6;p.x=Math.random()*innerWidth;}
+    px.globalAlpha=.55+.45*Math.sin(t*2.6+p.p);px.fillStyle=p.c;
+    px.shadowColor=p.c;px.shadowBlur=9;
+    px.beginPath();px.arc(p.x,p.y,p.r,0,6.283);px.fill();});
+  px.globalAlpha=1;px.shadowBlur=0;
+}
+function loop(){if(!running)return;t+=.016;draw();raf=requestAnimationFrame(loop);}
+resize();addEventListener("resize",function(){resize();if(reduced)draw();});
+function startScene(){if(reduced){running=false;cancelAnimationFrame(raf);t=1.2;draw();}
+  else if(!running){running=true;loop();}}
+if(reduced){running=false;t=1.2;draw();}
+else loop();
+document.addEventListener("visibilitychange",function(){
+  if(document.hidden){running=false;cancelAnimationFrame(raf);}
+  else startScene();});
+if(window.matchMedia){var smq=matchMedia("(prefers-reduced-motion: reduce)");
+  if(smq.addEventListener)smq.addEventListener("change",function(e){
+    reduced=e.matches;startScene();});}
+})();
+</script>
+
+</body>
+</html>

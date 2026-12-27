@@ -1,0 +1,21 @@
+cff-version: 1.2.0
+message: "If you use this lab, please cite it as below."
+title: "LAB 38 — Mechatronics & Embedded Systems Engineering Lab"
+abstract: "Interactive bilingual university lab: ADC/DAC and sampling with alias folding, thermistor/Pt100/bridge/load-cell sensors, PWM and DC motor, quadrature encoder and stepper/screw motion, UART/I2C/SPI/CAN timing, recursive 1-D Kalman and complementary filters, embedded power and battery life, and strict sensor-log CSV drift/noise regression. Educational labelled ideal/approximate models with documented limits; not product/PCB design, electrical safety, or EMC/code compliance."
+authors:
+  - name: "Mortada"
+    alias: "Developer Mortada / المطور مرتضى"
+version: "1.0.0"
+date-released: "2026-12-27"
+url: "https://murtaza-omr.github.io/lab-mechatronics-embedded/"
+repository-code: "https://github.com/Murtaza-omr/lab-mechatronics-embedded"
+license: MIT
+keywords:
+  - mechatronics
+  - embedded systems
+  - ADC DAC sampling alias
+  - Kalman filter
+  - PWM DC motor
+  - encoder
+  - UART I2C SPI CAN
+  - MURTAZA ENGINEERING & TECHNOLOGY LABS
